@@ -7,7 +7,7 @@ import { DwgFileHeaderWriterAC18 } from '../../../src/IO/DWG/DwgStreamWriters/Dw
 import { DwgSectionDefinition as Section } from '../../../src/IO/DWG/FileHeaders/DwgSectionDefinition.js';
 
 const names = [Section.header,Section.auxHeader,Section.classes,Section.handles,Section.template,Section.objFreeSpace,
-  Section.acDbObjects,Section.revHistory,Section.summaryInfo,Section.preview,Section.appInfo,Section.fileDepList];
+  Section.acDbObjects,Section.revHistory,Section.summaryInfo,Section.preview,Section.appInfo,Section.fileDepList,Section.acDsPrototype];
 
 it.each([ACadVersion.AC1018,ACadVersion.AC1024,ACadVersion.AC1027,ACadVersion.AC1032])('writes native section IDs in the map and every masked data-page header (%s)', version => {
   const buffer = new Uint8Array(1024*1024), writer = new DwgFileHeaderWriterAC18(buffer,'utf-8',new CadDocument(version));
@@ -18,7 +18,7 @@ it.each([ACadVersion.AC1018,ACadVersion.AC1024,ACadVersion.AC1027,ACadVersion.AC
   }
   writer.writeFile();
   const header = new DwgReader(buffer.subarray(0,writer.bytesWritten)).readFileHeader() as DwgFileHeaderAC18;
-  expect([...header.descriptors.values()].map(item => item.sectionId)).toEqual([0,12,11,10,9,8,7,6,5,4,3,2,1]);
+  expect([...header.descriptors.values()].map(item => item.sectionId)).toEqual([0,13,12,11,10,9,8,7,6,5,4,3,2,1]);
   const empty = header.descriptors.get('')!; expect(empty.pageCount).toBe(0); expect(empty.compressedSize).toBe(0);
   for (const [index,name] of names.entries()) {
     const descriptor = header.descriptors.get(name)!; expect(descriptor.sectionId).toBe(index+1);

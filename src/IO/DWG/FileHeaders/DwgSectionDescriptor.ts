@@ -3,7 +3,7 @@ import { DwgSectionDefinition as Section } from './DwgSectionDefinition.js';
 
 const sectionNames = [Section.header, Section.auxHeader, Section.classes, Section.handles,
 	Section.template, Section.objFreeSpace, Section.acDbObjects, Section.revHistory,
-	Section.summaryInfo, Section.preview, Section.appInfo, Section.fileDepList];
+	Section.summaryInfo, Section.preview, Section.appInfo, Section.fileDepList, Section.acDsPrototype];
 
 export class DwgSectionDescriptor {
 	readonly pageType: number = 0x4163043B;

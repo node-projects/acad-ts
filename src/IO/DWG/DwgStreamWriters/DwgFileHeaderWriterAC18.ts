@@ -33,7 +33,7 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 		const descriptor = new DwgSectionDescriptor(name);
 		this.fileHeader.addSectionDescriptor(descriptor);
 		descriptor.decompressedSize = decompsize;
-		if (descriptor.sectionId === 0) descriptor.sectionId = Math.max(12, ...[...this._descriptors.values()].map(item => item.sectionId)) + 1;
+		if (descriptor.sectionId === 0) descriptor.sectionId = Math.max(13, ...[...this._descriptors.values()].map(item => item.sectionId)) + 1;
 
 		descriptor.compressedSize = stream.length;
 		descriptor.compressedCode = !isCompressed ? 1 : 2;
