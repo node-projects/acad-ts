@@ -264,6 +264,11 @@ export class DxfTablesSectionReader extends DxfSectionReaderBase {
     const map = DxfMap.create(template.cadObject.constructor);
 
     while (this._reader.dxfCode !== DxfCode.Start) {
+      if (this._reader.code === 2 && !this._reader.valueAsString.trim()) {
+        this._builder.notify(`Entry without a name found in ${template.cadObject.objectName} at line ${this._reader.position}`, NotificationType.Warning);
+        this._reader.readNext();
+        continue;
+      }
       if (!readEntry(template, map.subClasses.get(template.cadObject.subclassMarker)!)) {
         const isExtendedData = { value: false };
         this._readCommonTableEntryCodes(template, isExtendedData, map);
