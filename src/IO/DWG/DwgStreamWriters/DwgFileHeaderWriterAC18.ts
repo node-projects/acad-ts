@@ -33,6 +33,12 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 		const descriptor = new DwgSectionDescriptor(name);
 		this.fileHeader.addSectionDescriptor(descriptor);
 		descriptor.decompressedSize = decompsize;
+		const sectionNames = [DwgSectionDefinition.header, DwgSectionDefinition.auxHeader, DwgSectionDefinition.classes,
+			DwgSectionDefinition.handles, DwgSectionDefinition.template, DwgSectionDefinition.objFreeSpace,
+			DwgSectionDefinition.acDbObjects, DwgSectionDefinition.revHistory, DwgSectionDefinition.summaryInfo,
+			DwgSectionDefinition.preview, DwgSectionDefinition.appInfo, DwgSectionDefinition.fileDepList];
+		descriptor.sectionId = sectionNames.indexOf(name) + 1;
+		if (descriptor.sectionId === 0) descriptor.sectionId = Math.max(12, ...[...this._descriptors.values()].map(item => item.sectionId)) + 1;
 
 		descriptor.compressedSize = stream.length;
 		descriptor.compressedCode = !isCompressed ? 1 : 2;
@@ -269,6 +275,8 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 
 	private _writeDescriptors(): void {
 		const streamArr: number[] = [];
+		const emptySection = new DwgSectionDescriptor('');
+		const orderedDescriptors = [emptySection, ...[...this._descriptors.values()].filter(descriptor => descriptor.name !== '').sort((a,b) => b.sectionId - a.sectionId)];
 
 		const writeInt = (value: number) => {
 			streamArr.push(value & 0xFF);
@@ -286,7 +294,7 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 		};
 
 		// 0x00  Number of section descriptions
-		writeInt(this._descriptors.size);
+		writeInt(orderedDescriptors.length);
 		// 0x04  0x02
 		writeInt(2);
 		// 0x08  0x00007400
@@ -294,9 +302,9 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 		// 0x0C  0x00
 		writeInt(0);
 		// 0x10  NumDescriptions
-		writeInt(this._descriptors.size);
+		writeInt(orderedDescriptors.length);
 
-		for (const descriptor of this._descriptors.values()) {
+		for (const descriptor of orderedDescriptors) {
 			// 0x00  Size of section (64-bit)
 			writeInt64(descriptor.compressedSize);
 			// 0x08  Page count
