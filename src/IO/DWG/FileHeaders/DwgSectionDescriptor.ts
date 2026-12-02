@@ -1,4 +1,9 @@
 import { DwgLocalSectionMap } from './DwgLocalSectionMap.js';
+import { DwgSectionDefinition as Section } from './DwgSectionDefinition.js';
+
+const sectionNames = [Section.header, Section.auxHeader, Section.classes, Section.handles,
+	Section.template, Section.objFreeSpace, Section.acDbObjects, Section.revHistory,
+	Section.summaryInfo, Section.preview, Section.appInfo, Section.fileDepList];
 
 export class DwgSectionDescriptor {
 	readonly pageType: number = 0x4163043B;
@@ -41,6 +46,8 @@ export class DwgSectionDescriptor {
 	constructor(name?: string) {
 		if (name !== undefined) {
 			this.name = name;
+			// Empty and vendor sections retain zero until a reader or writer assigns an ID.
+			this.sectionId = sectionNames.indexOf(name) + 1;
 		}
 	}
 }

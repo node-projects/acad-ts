@@ -33,11 +33,6 @@ export class DwgFileHeaderWriterAC18 extends DwgFileHeaderWriterBase<DwgFileHead
 		const descriptor = new DwgSectionDescriptor(name);
 		this.fileHeader.addSectionDescriptor(descriptor);
 		descriptor.decompressedSize = decompsize;
-		const sectionNames = [DwgSectionDefinition.header, DwgSectionDefinition.auxHeader, DwgSectionDefinition.classes,
-			DwgSectionDefinition.handles, DwgSectionDefinition.template, DwgSectionDefinition.objFreeSpace,
-			DwgSectionDefinition.acDbObjects, DwgSectionDefinition.revHistory, DwgSectionDefinition.summaryInfo,
-			DwgSectionDefinition.preview, DwgSectionDefinition.appInfo, DwgSectionDefinition.fileDepList];
-		descriptor.sectionId = sectionNames.indexOf(name) + 1;
 		if (descriptor.sectionId === 0) descriptor.sectionId = Math.max(12, ...[...this._descriptors.values()].map(item => item.sectionId)) + 1;
 
 		descriptor.compressedSize = stream.length;
