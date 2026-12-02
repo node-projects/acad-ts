@@ -1,11 +1,13 @@
 # ACadSharp upstream synchronization
 
 - Original port baseline: [3010994939c1bc21df0c9e2931e9baee4564815a](https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a)
-- Last commit reviewed: [4ef6c6af817bc2e02bbeb74d4c4df4a0ed3c78f5](https://github.com/DomCR/ACadSharp/commit/4ef6c6af817bc2e02bbeb74d4c4df4a0ed3c78f5)
-- Review order: chronological/topological, 974 commits, inclusive of all commits after the original baseline.
-- Review date: 2026-11-25
+- Last commit reviewed: [de3d8aac411caa20ccd9a07d64c0b8ebb36c087a](https://github.com/DomCR/ACadSharp/commit/de3d8aac411caa20ccd9a07d64c0b8ebb36c087a)
+- Review order: chronological/topological, 994 commits, inclusive of all commits after the original baseline.
+- Review date: 2026-12-02
 
 ## Result
+
+The 2026-12-02 review checked 20 further commits through upstream v3.8.62. Converted unnamed DXF table-entry recovery in strict and failsafe modes, native AC18 section IDs assigned before page creation, empty-first/descending section maps, centralized standard IDs and Prototype1b ID 13. Vendor sections remain readable and receive unique writer IDs above the reserved range. Native R2007 output retains its separate container implementation. DWG date conversion already handles offset byte views; regression coverage preserves the 16-byte SYSTEMTIME weekday slot rather than adopting the upstream converter migration's changed offsets. NuGet publishing and C# release metadata do not apply to npm; CI remains on Node.js 22 and 24.
 
 The applicable upstream behavior has been compared commit by commit. Functional batches converted here include progress reporting, DXF/DWG correctness fixes, materials and mesh UVs, table styles, hatch-pattern explosion, dynamic blocks/evaluation graphs, DimensionArc, object validation, DXF ACDSDATA/ACIS text, and opt-in proxy-graphics decoding.
 
@@ -1041,3 +1043,23 @@ Validation: the complete default Vitest suite passed with 865 tests and 8 skippe
 | 972 | [28b085cb](https://github.com/DomCR/ACadSharp/commit/28b085cb9ba0a3968fb9ec5e5f355405bea567bb) | 2026-11-25 | Add DXF surface serialization | Converted — DXF writing for four parametric surface forms, matrix ordering, angle units and bounded binary chunks; original ACIS remains independent. |
 | 973 | [6ff18518](https://github.com/DomCR/ACadSharp/commit/6ff185186949b9bd9d13a26944aca56435f72d70) | 2026-11-25 | Merge pull request #1424 from DomCR/surface-writers | Reviewed — integration only; constituent changes audited individually. |
 | 974 | [4ef6c6af](https://github.com/DomCR/ACadSharp/commit/4ef6c6af817bc2e02bbeb74d4c4df4a0ed3c78f5) | 2026-11-25 | #1424 v3.8.59 | Reviewed — C# release/version metadata only; no TypeScript package-version bump. |
+| 975 | [a3332c5e](https://github.com/DomCR/ACadSharp/commit/a3332c5e511a6fc70467d7c9e4e2ed3fc611d218) | 2026-11-25 | fix crash on table entry with empty name | Converted via the final 7f95e47c behavior; preserve record fields and generate a nonempty name. |
+| 976 | [7f95e47c](https://github.com/DomCR/ACadSharp/commit/7f95e47c26ca02904393f56ec5d7a0eabf6b8cfc) | 2026-12-01 | skip table entries without a name also outside failsafe mode | Converted — warn and skip blank name codes in strict and failsafe modes; four regression cases. |
+| 977 | [c20c8c54](https://github.com/DomCR/ACadSharp/commit/c20c8c548fce9e2f175e8a46a1488c1ca8fac186) | 2026-12-01 | Merge pull request #1426 | Reviewed — integration of the preceding two commits. |
+| 978 | [bdc91c95](https://github.com/DomCR/ACadSharp/commit/bdc91c9534ac65ddf9680390f46fd41ad5979c01) | 2026-12-01 | #1426 v3.8.60 | Reviewed — C# release metadata only. |
+| 979 | [be7b45a0](https://github.com/DomCR/ACadSharp/commit/be7b45a06a90badbe31cc6ee01fc31d947d5d839) | 2026-12-01 | Adapt DWG readers to converter API | Already represented — offset-aware DataView conversion; added 14/16-byte date regressions and retained the SYSTEMTIME weekday slot. |
+| 980 | [56197c9b](https://github.com/DomCR/ACadSharp/commit/56197c9b72f3a402235b784ccb51ae65f91fb09a) | 2026-12-02 | Update publishing workflow | Reviewed — NuGet OIDC and .NET commands; npm publishing retained. |
+| 981 | [47dfdd8f](https://github.com/DomCR/ACadSharp/commit/47dfdd8f324440e01ce8d8896b0f8511331c905b) | 2026-12-02 | Modernize NuGet publishing workflow | Reviewed — C# packaging workflow only. |
+| 982 | [b6f11278](https://github.com/DomCR/ACadSharp/commit/b6f11278efe76b217f56955cb41e22a4b9cfc8f6) | 2026-12-02 | Publish NuGet packages on release | Reviewed — NuGet workflow trigger only. |
+| 983 | [3a6bc591](https://github.com/DomCR/ACadSharp/commit/3a6bc59164f23529a4367a204c22710e821ea4df) | 2026-12-02 | Fix publish workflow test command | Reviewed — .NET Release/net9.0 test command only. |
+| 984 | [2b128457](https://github.com/DomCR/ACadSharp/commit/2b128457e646aab29c37fbc991c3023aefc379c2) | 2026-11-27 | Assign DWG section ids in DwgFileHeaderWriterAC18 | Converted — assign IDs before writing pages; empty-first descending map; inspect masked page IDs across four versions and multiple pages. |
+| 985 | [e2edae13](https://github.com/DomCR/ACadSharp/commit/e2edae13b1228e83108a2b29f4dae5ab9c49218a) | 2026-11-30 | Remove WriteSectionIdsTest | Reviewed — removed upstream fixture-dependent test; retained independent TypeScript wire-format coverage. |
+| 986 | [009383ae](https://github.com/DomCR/ACadSharp/commit/009383aeb90715514870b64dab7800996bb163ff) | 2026-12-01 | Merge pull request #1432 | Reviewed — section-ID integration; constituent changes audited individually. |
+| 987 | [fd80ac87](https://github.com/DomCR/ACadSharp/commit/fd80ac871ff78d9768911bceaf5052731ee99a07) | 2026-12-01 | Centralize DWG section ID assignment | Converted — standard IDs live in the descriptor constructor; unknown reader sections remain supported. |
+| 988 | [ef6beddf](https://github.com/DomCR/ACadSharp/commit/ef6beddf86b3c21acebd25c7a18c743632acbc68) | 2026-12-01 | empty section fix | Converted with the section-ID port — empty descriptor ID 0, no pages and zero content size. |
+| 989 | [b916243c](https://github.com/DomCR/ACadSharp/commit/b916243c779c586d68829f01da0c81c307d0f18f) | 2026-12-02 | Support AcDsPrototype DWG section | Converted — Prototype1b uses ID 13; vendor writer IDs reserve the standard range. |
+| 990 | [b0fbe307](https://github.com/DomCR/ACadSharp/commit/b0fbe30752e38512ff279443a66a31953ca2795a) | 2026-12-02 | Merge pull request #1440 | Reviewed — integration only. |
+| 991 | [81fedf56](https://github.com/DomCR/ACadSharp/commit/81fedf56e8eecf7955650be67184f3c7b57cde66) | 2026-12-02 | #1440 v3.8.61 | Reviewed — C# release metadata only. |
+| 992 | [9b117b50](https://github.com/DomCR/ACadSharp/commit/9b117b50836172f7b0683cd09150675da63ea8da) | 2026-12-02 | Fix DWG section serialization | Reviewed — merge combines the audited section-ID and NuGet changes; no additional source conflict resolution. Preserve original logical section sizes for trailing zero data. |
+| 993 | [1bb6adca](https://github.com/DomCR/ACadSharp/commit/1bb6adca648ef3a9c37a77ec82e6d5bb1ca4b5dd) | 2026-12-02 | Merge pull request #1444 | Reviewed — converter API integration; offset/date behavior audited above. |
+| 994 | [de3d8aac](https://github.com/DomCR/ACadSharp/commit/de3d8aac411caa20ccd9a07d64c0b8ebb36c087a) | 2026-12-02 | #1444 v3.8.62 | Reviewed — C# release metadata only. |
