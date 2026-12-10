@@ -81,6 +81,13 @@ describe('DWG writer keeps data that the DWG reader decodes', () => {
     expect([...roundTrip(sample()).vPorts].map(v => v.ucsIconDisplay)).toEqual([UscIconType.OnLower]);
   });
 
+  it('R2000+ header flags (LWDISPLAY, XEDIT, EXTNAMES, OLESTARTUP, ENDCAPS, JOINSTYLE)', () => {
+    const document = sample();
+    Object.assign(document.header!, { xEdit: true, extendedNames: true, displayLineWeight: true, loadOLEObject: true, endCaps: 2, joinStyle: 1 });
+    const h = roundTrip(document).header!;
+    expect([h.xEdit, h.extendedNames, h.displayLineWeight, h.loadOLEObject, h.endCaps, h.joinStyle]).toEqual([true, true, true, true, 2, 1]);
+  });
+
   it('OLE2FRAME tile mode and lock-aspect byte', () => {
     const ole = [...roundTrip(sample()).entities].find(e => e instanceof Ole2Frame) as Ole2Frame;
     expect([ole.isPaperSpace, ole.lockAspect]).toEqual([true, 2]);
@@ -115,6 +122,7 @@ function snapshot(document: CadDocument) {
     previews: [...document.blockRecords].map(r => [r.name, r.preview?.length ?? 0]).sort(),
     mlineStyles: [...(document.mLineStyles ?? [])].map(s => [s.name, s.elements.map(e => e.lineType?.name ?? null)]).sort(),
     dimFit: [...document.dimensionStyles].map(d => [d.name, d.dimensionFit]).sort(),
+    headerFlags: [document.header!.xEdit, document.header!.extendedNames, document.header!.displayLineWeight, document.header!.loadOLEObject, document.header!.endCaps, document.header!.joinStyle],
   };
 }
 

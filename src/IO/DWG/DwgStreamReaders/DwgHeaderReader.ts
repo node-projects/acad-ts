@@ -523,13 +523,14 @@ export class DwgHeaderReader extends DwgSectionIO {
 		if (this.r2000Plus) {
 			const flags: number = this._reader.readBitLong();
 			this._header.currentEntityLineWeight = (flags & 0x1F) as LineWeightType;
-			this._header.endCaps = flags & 0x60;
-			this._header.joinStyle = flags & 0x180;
-			this._header.displayLineWeight = (flags & 0x200) === 1;
-			this._header.xEdit = (flags & 0x400) === 1;
-			this._header.extendedNames = (flags & 0x800) === 1;
+			// LWDISPLAY and XEDIT are stored inverted; ENDCAPS/JOINSTYLE are shifted (see DwgHeaderWriter).
+			this._header.endCaps = (flags & 0x60) >> 5;
+			this._header.joinStyle = (flags & 0x180) >> 7;
+			this._header.displayLineWeight = (flags & 0x200) === 0;
+			this._header.xEdit = (flags & 0x400) === 0;
+			this._header.extendedNames = (flags & 0x800) !== 0;
 			this._header.plotStyleMode = (flags & 0x2000) !== 0 ? 1 : 0;
-			this._header.loadOLEObject = (flags & 0x4000) === 1;
+			this._header.loadOLEObject = (flags & 0x4000) !== 0;
 
 			this._header.insUnits = this._reader.readBitShort() as UnitsType;
 			this._header.currentEntityPlotStyle = this._reader.readBitShort() as EntityPlotStyleType;
