@@ -35,6 +35,9 @@ export class Ole2Frame extends Entity {
 
 	version: number = 2;
 
+	/** DWG R2000+ lock-aspect byte (DXF 73); kept for round trips. */
+	lockAspect: number = 3;
+
 	override applyTransform(transform: unknown): void {
 		this.upperLeftCorner = this.applyTransformToPoint(transform, this.upperLeftCorner);
 		this.lowerRightCorner = this.applyTransformToPoint(transform, this.lowerRightCorner);
