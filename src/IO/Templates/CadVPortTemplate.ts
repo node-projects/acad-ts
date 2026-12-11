@@ -1,6 +1,7 @@
 import { CadObject } from '../../CadObject.js';
 import { UCS } from '../../Tables/UCS.js';
 import { VPort } from '../../Tables/VPort.js';
+import { VisualStyle } from '../../Objects/VisualStyle.js';
 import { CadDocumentBuilder } from '../CadDocumentBuilder.js';
 import { NotificationType } from '../NotificationEventHandler.js';
 import { CadTableEntryTemplate } from './CadTableEntryTemplate.js';
@@ -40,5 +41,8 @@ export class CadVPortTemplate extends CadTableEntryTemplate<VPort> {
 		}
 
 		const style = builder.tryGetCadObject<CadObject>(this.styleHandle);
+		if (style instanceof VisualStyle) {
+			this.cadObject.visualStyle = style;
+		}
 	}
 }

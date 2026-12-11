@@ -249,7 +249,13 @@ export class DwgObjectWriter extends DwgSectionIO {
 	private get insertsByBlockName(): Map<string, Insert[]> {
 		if (this._insertsByBlockName == null) {
 			this._insertsByBlockName = new Map<string, Insert[]>();
-			for (const entity of this._document.entities ?? []) {
+			// Block references can live in any block record (model space, paper
+			// spaces and nested block definitions), not only in model space.
+			const owners = this._document.blockRecords ? Array.from(this._document.blockRecords) : [];
+			const entities = owners.length > 0
+				? owners.flatMap(record => Array.from(record.entities ?? []))
+				: Array.from(this._document.entities ?? []);
+			for (const entity of entities) {
 				if (!(entity instanceof Insert) || entity.block == null) {
 					continue;
 				}
@@ -541,7 +547,11 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writer.writeByte(0);
 
 			this._writer.writeVariableText(record.blockEntity.comments);
-			this._writer.writeBitLong(0);
+			const preview = record.preview ?? new Uint8Array(0);
+			this._writer.writeBitLong(preview.length);
+			if (preview.length > 0) {
+				this._writer.writeBytes(preview);
+			}
 		}
 
 		//R2007+:
@@ -625,7 +635,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 			let values = CadUtils.toIndex(layer.lineWeight) << 5;
 			if ((layer.flags & LayerFlags.Frozen) !== 0) values |= 0b1;
 			if (!layer.isOn) values |= 0b10;
-			if ((layer.flags & LayerFlags.Frozen) !== 0) values |= 0b100;
+			if ((layer.flags & LayerFlags.FrozenNewViewports) !== 0) values |= 0b100;
 			if ((layer.flags & LayerFlags.Locked) !== 0) values |= 0b1000;
 			if (layer.plotFlag) values |= 0b10000;
 			this._writer.writeBitShort(values);
@@ -635,10 +645,10 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, null);
 
 		if (this.r2000Plus) {
-			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, 0);
+			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, layer.plotStyleName || 0);
 		}
 		if (this.r2007Plus) {
-			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, 0);
+			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, layer.material?.handle || 0);
 		}
 
 		this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, layer.lineType.handle);
@@ -1002,7 +1012,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writer.writeBitShort(dimStyle.alternateUnitZeroHandling);
 			this._writer.writeBitShort(dimStyle.alternateUnitToleranceZeroHandling);
 			this._writer.writeBit(dimStyle.cursorUpdate);
-			this._writer.writeBitShort(3);
+			this._writer.writeBitShort(dimStyle.dimensionFit);
 		}
 
 		if (this.r2007Plus) {
@@ -1082,7 +1092,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeBit(true); //Fast zoom
 
 		this._writer.writeBit((vport.ucsIconDisplay & UscIconType.OnLower) !== 0);
-		this._writer.writeBit((vport.ucsIconDisplay & UscIconType.OnOrigin) !== 0);
+		this._writer.writeBit((vport.ucsIconDisplay & UscIconType.OffOrigin) !== 0);
 
 		this._writer.writeBit(vport.showGrid);
 		this._writer.write2RawDouble(vport.gridSpacing);
@@ -1112,7 +1122,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 
 		if (this.r2007Plus) {
 			this._writer.handleReferenceTyped(DwgReferenceType.SoftPointer, 0);
-			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, 0);
+			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, vport.visualStyle ?? 0);
 			this._writer.handleReferenceTyped(DwgReferenceType.HardOwnership, 0);
 		}
 
@@ -2238,12 +2248,12 @@ export class DwgObjectWriter extends DwgSectionIO {
 	private _writeOle2Frame(ole2Frame: Ole2Frame): void {
 		this._writer.writeBitShort(ole2Frame.version);
 		if (this.r2000Plus) {
-			this._writer.writeBitShort(0);
+			this._writer.writeBitShort(ole2Frame.isPaperSpace ? 1 : 0);
 		}
 		this._writer.writeBitLong(ole2Frame.binaryData.length);
 		this._writer.writeBytes(ole2Frame.binaryData);
 		if (this.r2000Plus) {
-			this._writer.writeByte(3);
+			this._writer.writeByte(ole2Frame.lockAspect);
 		}
 	}
 
@@ -3350,7 +3360,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 
 		if (this.r2007Plus) {
 			this._writer.handleReferenceTyped(DwgReferenceType.SoftPointer, null);
-			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, null);
+			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, viewport.visualStyle);
 			this._writer.handleReferenceTyped(DwgReferenceType.SoftPointer, null);
 			this._writer.handleReferenceTyped(DwgReferenceType.HardOwnership, null);
 		}
@@ -4603,7 +4613,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeBitShort(layout.layoutFlags);
 		this._writer.write3BitDouble(layout.origin);
 		this._writer.write2RawDouble(layout.minLimits);
-		this._writer.write2RawDouble(layout.minLimits);
+		this._writer.write2RawDouble(layout.maxLimits);
 		this._writer.write3BitDouble(layout.insertionBasePoint);
 		this._writer.write3BitDouble(layout.xAxis);
 		this._writer.write3BitDouble(layout.yAxis);
@@ -4660,9 +4670,33 @@ export class DwgObjectWriter extends DwgSectionIO {
 			if (this.r2018Plus) {
 				this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, element.lineType);
 			} else {
-				this._writer.writeBitShort(0);
+				this._writer.writeBitShort(this._mlineStyleLineTypeIndex(element.lineType));
 			}
 		}
+	}
+
+	/**
+	 * Pre-R2018 MLINESTYLE elements store a linetype index: 0x7FFF ByLayer,
+	 * 0x7FFE ByBlock, otherwise the position in the LTYPE control entries as
+	 * written by _writeLTypeControlObject (ByLayer/ByBlock excluded).
+	 */
+	private _mlineStyleLineTypeIndex(lineType: LineType | null | undefined): number {
+		const name = (lineType?.name ?? '').toUpperCase();
+		if (lineType == null || name === LineType.byLayerName.toUpperCase()) {
+			return 0x7FFF;
+		}
+		if (name === LineType.byBlockName.toUpperCase()) {
+			return 0x7FFE;
+		}
+		const entries = Array.from(this._document.lineTypes).filter(item => {
+			const n = item.name.toUpperCase();
+			return n !== LineType.byLayerName.toUpperCase() && n !== LineType.byBlockName.toUpperCase();
+		});
+		let index = entries.indexOf(lineType);
+		if (index < 0) {
+			index = entries.findIndex(item => item.name.toUpperCase() === name);
+		}
+		return index >= 0 ? index : 0x7FFF;
 	}
 
 	private _writeMultiLeaderAnnotContext(multiLeaderAnnotContext: MultiLeaderObjectContextData): void {

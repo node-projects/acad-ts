@@ -2537,10 +2537,10 @@ export class DwgObjectReader extends DwgSectionIO {
     const template = new CadOle2FrameTemplate(ole2Frame);
     this._readCommonEntityData(template);
     ole2Frame.version = this._mergedReaders.readBitShort();
-    if (this.r2000Plus) this._mergedReaders.readBitShort();
+    if (this.r2000Plus) ole2Frame.isPaperSpace = this._mergedReaders.readBitShort() === 1;
     const dataLength = this._mergedReaders.readBitLong();
     template.cadObject.binaryData = this._mergedReaders.readBytes(dataLength);
-    if (this.r2000Plus) this._mergedReaders.readByte();
+    if (this.r2000Plus) ole2Frame.lockAspect = this._mergedReaders.readByte();
     return template;
   }
 
@@ -3047,8 +3047,10 @@ export class DwgObjectReader extends DwgSectionIO {
     if (this._objectReader.readBit()) vport.viewMode |= ViewModeType.Follow;
     vport.circleZoomPercent = this._objectReader.readBitShort();
     this._objectReader.readBit();
-    if (this._objectReader.readBit()) vport.ucsIconDisplay = UscIconType.OnLower;
-    if (this._objectReader.readBit()) vport.ucsIconDisplay = UscIconType.OnOrigin;
+    // UCSICON is two independent bits: on (1) and at origin (2).
+    const ucsIconOn = this._objectReader.readBit();
+    const ucsIconAtOrigin = this._objectReader.readBit();
+    vport.ucsIconDisplay = (ucsIconOn ? UscIconType.OnLower : UscIconType.Off) | (ucsIconAtOrigin ? UscIconType.OffOrigin : UscIconType.Off);
     vport.showGrid = this._objectReader.readBit();
     vport.gridSpacing = this._objectReader.read2RawDouble();
     vport.snapOn = this._objectReader.readBit();

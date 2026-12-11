@@ -26,6 +26,12 @@ export class CadLayerTemplate extends CadTableEntryTemplate<Layer> {
 		super._build(builder);
 
 		const material = builder.tryGetCadObject<Material>(this.materialHandle);
+		if (material) {
+			this.cadObject.material = material;
+		}
+		if (this.plotStyleHandle) {
+			this.cadObject.plotStyleName = this.plotStyleHandle;
+		}
 
 		const lineType = this.getTableReference(builder, this.lineTypeHandle, this.lineTypeName ?? '', LineType);
 		if (lineType) {
