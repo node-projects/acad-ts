@@ -79,6 +79,7 @@ export class SvgXmlWriter {
 
   private _output: string = '';
   private _patternId = 0;
+  private _insertColor = Color.default;
   private _blockSymbols = new Map<BlockRecord, string>();
   private _blockBounds = new Map<BlockRecord, BoundingBox>();
   private _indent: number = 0;
@@ -322,7 +323,17 @@ export class SvgXmlWriter {
       .replace(/'/g, '&apos;');
   }
 
-  private _colorSvg(color: Color): string {
+  private _resolveColor(entity: StyledSvgEntity): Color {
+    if (entity.color?.isByBlock) {
+      return this._insertColor;
+    }
+
+    const color = entity.getActiveColor?.() ?? entity.color;
+    return color && !color.isByLayer && !color.isByBlock ? color : Color.default;
+  }
+
+  private _colorSvg(entity: StyledSvgEntity): string {
+    let color = this._resolveColor(entity);
     const background = this.configuration.backgroundColor;
     if (color.index === 7 && background) {
       color = .2126 * background.r + .7152 * background.g + .0722 * background.b > 127 ? Color.black : Color.default;
@@ -662,12 +673,10 @@ export class SvgXmlWriter {
   }
 
   private _writeEntityHeader(entity: StyledSvgEntity, transform: Transform, drawStroke: boolean = true): void {
-    const color = entity.getActiveColor ? entity.getActiveColor() : entity.color ?? Color.default;
-
     this.writeAttributeString('vector-effect', 'non-scaling-stroke');
 
     if (drawStroke) {
-      this.writeAttributeString('stroke', this._colorSvg(color));
+      this.writeAttributeString('stroke', this._colorSvg(entity));
     } else {
       this.writeAttributeString('stroke', 'none');
     }
@@ -703,7 +712,7 @@ export class SvgXmlWriter {
 
     this.writeAttributeString('d', this._createPath(...plines));
 
-    this.writeAttributeString('fill', patternId === null ? this._colorSvg(hatch.getActiveColor()) : `url(#${patternId})`);
+    this.writeAttributeString('fill', patternId === null ? this._colorSvg(hatch) : `url(#${patternId})`);
 
     this.writeEndElement();
 
@@ -731,7 +740,7 @@ export class SvgXmlWriter {
 
     this.writeAttributeString('width', '100%');
     this.writeAttributeString('height', '100%');
-    this.writeAttributeString('fill', this._colorSvg(hatch.color));
+    this.writeAttributeString('fill', this._colorSvg(hatch));
 
     // rect
     this.writeEndElement();
@@ -779,7 +788,7 @@ export class SvgXmlWriter {
       this.writeAttributeString('x2', SvgConverter.toSvgWithUnits(x, this.units));
       this.writeAttributeString('y2', SvgConverter.toSvgWithUnits(y, this.units));
 
-      this.writeAttributeString('stroke', this._colorSvg(hatch.color));
+      this.writeAttributeString('stroke', this._colorSvg(hatch));
       this.writeAttributeString('stroke-width', `${SvgConverter.toSvgWithUnits(this.configuration.getLineWeightValue(hatch.lineWeight ?? LineWeightType.Default, this.units), UnitsType.Millimeters)}`);
 
       if (item.dashLengths && item.dashLengths.length > 0) {
@@ -839,7 +848,13 @@ export class SvgXmlWriter {
       }
       this.writeStartElement('use'); this.writeAttributeString('href', '#' + id); this.writeEndElement();
     } else {
-      for (const entity of insert.block.entities) this.writeEntity(entity);
+      const parentColor = this._insertColor;
+      this._insertColor = this._resolveColor(insert);
+      try {
+        for (const entity of insert.block.entities) this.writeEntity(entity);
+      } finally {
+        this._insertColor = parentColor;
+      }
     }
     this.writeEndElement(); this.writeEndElement();
   }
@@ -878,7 +893,7 @@ export class SvgXmlWriter {
     this.writeStartElement('polygon');
     this._writeEntityHeader(leader, transform, false);
     this.writeAttributeString('points', this._svgPoints(corners, transform));
-    this.writeAttributeString('fill', this._colorSvg(leader.getActiveColor()));
+    this.writeAttributeString('fill', this._colorSvg(leader));
     this.writeEndElement();
   }
 
@@ -891,7 +906,7 @@ export class SvgXmlWriter {
     this.writeAttributeString('cx', SvgConverter.toSvgWithUnits(point.location.x, this.units));
     this.writeAttributeString('cy', SvgConverter.toSvgWithUnits(point.location.y, this.units));
 
-    this.writeAttributeString('fill', this._colorSvg(point.color));
+    this.writeAttributeString('fill', this._colorSvg(point));
 
     this.writeEndElement();
   }
@@ -939,7 +954,7 @@ export class SvgXmlWriter {
       text.rotation !== 0 ? text.rotation : undefined
     );
 
-    this.writeAttributeString('fill', this._colorSvg(text.getActiveColor()));
+    this.writeAttributeString('fill', this._colorSvg(text));
 
     let fontSize = SvgConverter.toSvgWithUnits(text.height, this.units);
     if (this.units === UnitsType.Unitless) {
@@ -1063,7 +1078,7 @@ export class SvgXmlWriter {
 
     const pts = this._svgPoints([solid.firstCorner, solid.secondCorner, solid.thirdCorner, solid.fourthCorner], transform);
     this.writeAttributeString('points', pts);
-    this.writeAttributeString('fill', this._colorSvg(solid.color));
+    this.writeAttributeString('fill', this._colorSvg(solid));
 
     this.writeEndElement();
   }

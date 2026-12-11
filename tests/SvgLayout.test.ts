@@ -38,6 +38,46 @@ describe('SvgLayoutTests', () => {
       expect(matrix.slice(4)).toEqual([i ? 40 : 10, 20]);
     }
   });
+  it('resolves ByBlock colors for nested inserts and top-level text', () => {
+    const inner = new BlockRecord('Inner');
+    const line = new Line(new XYZ(), new XYZ(10, 5));
+    line.color = Color.byBlock;
+    inner.entities.add(line);
+    const text = new TextEntity('Inside');
+    text.color = Color.byBlock;
+    inner.entities.add(text);
+
+    const outer = new BlockRecord('Outer');
+    const nested = new Insert(inner);
+    nested.color = Color.byBlock;
+    outer.entities.add(nested);
+
+    const model = BlockRecord.modelSpace;
+    const red = new Insert(outer);
+    red.color = Color.red;
+    model.entities.add(red);
+    const green = new Insert();
+    green.block = outer;
+    green.insertPoint = new XYZ(20, 0);
+    green.layer = new Layer('Green');
+    green.layer.color = new Color(3);
+    green.color = Color.byLayer;
+    model.entities.add(green);
+    const mtext = new MText();
+    mtext.value = 'Outside';
+    mtext.color = Color.byBlock;
+    model.entities.add(mtext);
+
+    const writer = new SvgXmlWriter(new ArrayBuffer(0), new SvgConfiguration());
+    writer.writeBlock(model);
+    const svg = writer.getOutput();
+    const strokes = [...svg.matchAll(/<line[^>]*stroke="([^"]+)"/g)].map(match => match[1]);
+    const fills = [...svg.matchAll(/<text[^>]*fill="([^"]+)"/g)].map(match => match[1]);
+    expect(strokes).toEqual(['rgb(255,0,0)', 'rgb(0,255,0)']);
+    expect(fills).toEqual(['rgb(255,0,0)', 'rgb(0,255,0)', 'rgb(255,255,255)']);
+    expect(line.color.isByBlock).toBe(true);
+  });
+
   it('renders separate solid hatch colors and valid symbol-font attributes', () => {
     const record = BlockRecord.modelSpace;
     for (const [i, color] of [new Color(255, 255, 255), new Color(220, 40, 15)].entries()) {
