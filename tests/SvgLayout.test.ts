@@ -11,7 +11,7 @@ import { Arc } from '../src/Entities/Arc.js';
 import { Circle } from '../src/Entities/Circle.js';
 import { MText } from '../src/Entities/MText.js';
 import { Layer } from '../src/Tables/Layer.js';
-import { Hatch, HatchBoundaryPath, HatchBoundaryPathPolyline, HatchPattern, TextEntity, TextStyle, FontFlags, Insert } from '../src/index.js';
+import { Hatch, HatchBoundaryPath, HatchBoundaryPathPolyline, HatchPattern, TextEntity, TextStyle, FontFlags, Insert, AttributeDefinition } from '../src/index.js';
 
 describe('SvgLayoutTests', () => {
   it('reuses explicit solid blocks and applies insertion scale and rotation', () => {
@@ -30,6 +30,13 @@ describe('SvgLayoutTests', () => {
     expect((svg.match(/<defs>/g) ?? []).length).toBe(1);
     expect((svg.match(/<use\b/g) ?? []).length).toBe(2);
     expect((svg.match(/<path\b/g) ?? []).length).toBe(1);
+    expect(svg).not.toContain('data-handle');
+    const config = new SvgConfiguration();
+    config.writeObjectIds = true;
+    const pickingWriter = new SvgXmlWriter(new ArrayBuffer(0), config);
+    pickingWriter.writeBlock(model);
+    expect(pickingWriter.getOutput()).not.toContain('<use');
+    expect(pickingWriter.getOutput().match(/<path\b/g)).toHaveLength(2);
     const matrices = [...svg.matchAll(/matrix\(([^)]+)\)/g)].map(match => match[1].split(',').map(Number));
     expect(matrices).toHaveLength(2);
     for (const [i, matrix] of matrices.entries()) {
@@ -38,6 +45,50 @@ describe('SvgLayoutTests', () => {
       expect(matrix.slice(4)).toEqual([i ? 40 : 10, 20]);
     }
   });
+  it.each(['block', 'layout'])('marks picked entities and attributes in a %s', target => {
+    const inner = new BlockRecord('Inner');
+    const line = new Line(new XYZ(), new XYZ(10, 5));
+    inner.entities.add(line);
+    line.handle = 0x5C;
+
+    const definition = new AttributeDefinition();
+    definition.tag = 'NAME';
+    definition.value = 'Definition label';
+    inner.entities.add(definition);
+    const nested = new Insert(inner);
+    nested.attributes[0].value = 'Instance label';
+    nested.attributes[0].handle = 0x6D;
+    const outer = new BlockRecord('Outer');
+    outer.entities.add(nested);
+    nested.handle = 0x41;
+
+    const record = target === 'layout' ? BlockRecord.paperSpace : BlockRecord.modelSpace;
+    const insert = new Insert(outer);
+    record.entities.add(insert);
+    insert.handle = 0x2F;
+    const sibling = new Line(new XYZ(1, 2), new XYZ(2, 3));
+    record.entities.add(sibling);
+    sibling.handle = 0x7E;
+
+    const config = new SvgConfiguration();
+    config.writeObjectIds = true;
+    const writer = new SvgXmlWriter(new ArrayBuffer(0), config);
+    if (target === 'layout') {
+      writer.writeLayout(record.layout!);
+    } else {
+      writer.writeBlock(record);
+    }
+
+    const svg = writer.getOutput();
+    expect(svg).toContain('<g data-handle="2F">');
+    expect(svg).toContain('<g data-handle="41" data-block-path="2F">');
+    expect(svg).toContain('<g data-handle="5C" data-block-path="2F/41">');
+    expect(svg).toMatch(/<g data-handle="6D" data-block-path="2F\/41">\s+<!-- ATTRIB/);
+    expect(svg).toContain('Instance label');
+    expect(svg).not.toContain('Definition label');
+    expect(svg).toContain('<g data-handle="7E">');
+  });
+
   it('resolves ByBlock colors for nested inserts and top-level text', () => {
     const inner = new BlockRecord('Inner');
     const line = new Line(new XYZ(), new XYZ(10, 5));

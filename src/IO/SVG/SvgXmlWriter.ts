@@ -6,6 +6,8 @@ import { BlockRecord } from '../../Tables/BlockRecord.js';
 import { LineType } from '../../Tables/LineType.js';
 import { Entity } from '../../Entities/Entity.js';
 import { Arc } from '../../Entities/Arc.js';
+import { AttributeDefinition } from '../../Entities/AttributeDefinition.js';
+import { AttributeFlags } from '../../Entities/AttributeFlags.js';
 import { Circle } from '../../Entities/Circle.js';
 import { Dimension } from '../../Entities/Dimension.js';
 import { Ellipse } from '../../Entities/Ellipse.js';
@@ -80,6 +82,7 @@ export class SvgXmlWriter {
   private _output: string = '';
   private _patternId = 0;
   private _insertColor = Color.default;
+  private _insertPath = '';
   private _blockSymbols = new Map<BlockRecord, string>();
   private _blockBounds = new Map<BlockRecord, BoundingBox>();
   private _indent: number = 0;
@@ -259,6 +262,15 @@ export class SvgXmlWriter {
       transform = new Transform();
     }
 
+    const writeObjectIds = this.configuration.writeObjectIds;
+    if (writeObjectIds) {
+      this.writeStartElement('g');
+      this.writeAttributeString('data-handle', entity.handle.toString(16).toUpperCase());
+      if (this._insertPath) {
+        this.writeAttributeString('data-block-path', this._insertPath);
+      }
+    }
+
     const ocs = entity instanceof Circle ? this._circleOcs(entity) : null;
     if (ocs) {
       this.writeStartElement('g');
@@ -299,6 +311,9 @@ export class SvgXmlWriter {
       this.notify(`[${entity.objectName}] Entity not implemented.`, NotificationType.NotImplemented);
     }
     if (ocs) { this.writeEndElement(); this.writeEndElement(); }
+    if (writeObjectIds) {
+      this.writeEndElement();
+    }
   }
 
   // ========== Private helper methods ==========
@@ -836,7 +851,9 @@ export class SvgXmlWriter {
       SvgConverter.toPixelSize(matrix.m03, this.units), SvgConverter.toPixelSize(matrix.m13, this.units)].join(',') + ')');
     // Explicit-color solid symbols are independent of insertion-layer styling.
     // Reuse their geometry rather than expanding every repeated bitmap icon.
-    const reusable = Array.from(insert.block.entities).every(e => e instanceof Hatch && e.isSolid && e.color.isTrueColor);
+    const writeObjectIds = this.configuration.writeObjectIds;
+    const reusable = !writeObjectIds
+      && Array.from(insert.block.entities).every(e => e instanceof Hatch && e.isSolid && e.color.isTrueColor);
     if (reusable) {
       let id = this._blockSymbols.get(insert.block);
       if (!id) {
@@ -847,16 +864,42 @@ export class SvgXmlWriter {
         this.writeEndElement(); this.writeEndElement();
       }
       this.writeStartElement('use'); this.writeAttributeString('href', '#' + id); this.writeEndElement();
-    } else {
-      const parentColor = this._insertColor;
-      this._insertColor = this._resolveColor(insert);
-      try {
-        for (const entity of insert.block.entities) this.writeEntity(entity);
-      } finally {
-        this._insertColor = parentColor;
-      }
+      this.writeEndElement(); this.writeEndElement();
+      return;
     }
-    this.writeEndElement(); this.writeEndElement();
+
+    const parentColor = this._insertColor;
+    const parentPath = this._insertPath;
+    this._insertColor = this._resolveColor(insert);
+    if (writeObjectIds) {
+      const handle = insert.handle.toString(16).toUpperCase();
+      this._insertPath = parentPath ? parentPath + '/' + handle : handle;
+    }
+
+    try {
+      const attributeTags = writeObjectIds ? new Set(insert.attributes.map(attribute => attribute.tag.toUpperCase())) : null;
+      for (const entity of insert.block.entities) {
+        if (attributeTags && entity instanceof AttributeDefinition
+          && ((entity.flags & AttributeFlags.Hidden) || attributeTags.has(entity.tag.toUpperCase()))) {
+          continue;
+        }
+        this.writeEntity(entity);
+      }
+      this.writeEndElement();
+
+      if (writeObjectIds) {
+        // ATTRIB positions are already in the INSERT's parent coordinate system.
+        for (const attribute of insert.attributes) {
+          if (!(attribute.flags & AttributeFlags.Hidden)) {
+            this.writeEntity(attribute);
+          }
+        }
+      }
+    } finally {
+      this._insertColor = parentColor;
+      this._insertPath = parentPath;
+    }
+    this.writeEndElement();
   }
 
   private _writeLine(line: Line, transform: Transform): void {

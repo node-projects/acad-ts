@@ -7,6 +7,8 @@ import { Color } from '../../Color.js';
 export class SvgConfiguration extends CadWriterConfiguration {
   /** Resolves adaptive ACI 7 colors for a display background; SVG remains transparent. */
   backgroundColor: Color | null = null;
+  /** Adds data-handle and, for nested entities, data-block-path to SVG groups. Inlines block instances when enabled. */
+  writeObjectIds: boolean = false;
   lineWeightRatio: number = 100;
 
   defaultLineWeight: number = 0.01;
