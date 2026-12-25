@@ -70,7 +70,8 @@ export class TableStyle extends NonGraphicalObject {
 		style.id = id;
 		style.hasData = true;
 		style.alignment = id === 3 ? 2 : id === 4 ? 1 : 5;
-		style.styleClass = id === 3 || id === 4 ? 1 : 2;
+		style.cellAlignment = id === 3 ? 2 : 5;
+		style.styleClass = id === 3 || id === 4 ? 2 : 1;
 		if (id === 2) style.textHeight = 0.25;
 		return style;
 	}

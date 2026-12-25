@@ -779,7 +779,7 @@ export class DxfObjectsSectionWriter extends DxfSectionWriterBase {
 		this._writer.write(140, cellStyle.textHeight);
 		this._writer.write(170, cellStyle.cellAlignment);
 		this._writer.write(62, cellStyle.contentColor.getApproxIndex());
-		this._writer.write(63, cellStyle.backgroundColor.getApproxIndex());
+		if (cellStyle.isFillColorOn) this._writer.write(63, cellStyle.backgroundColor.getApproxIndex());
 		this._writer.write(283, cellStyle.isFillColorOn ? 1 : 0);
 		this._writer.write(90, cellStyle.cellStyleType);
 		this._writer.write(91, cellStyle.valueDataType);

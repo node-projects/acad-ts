@@ -10,7 +10,7 @@ import { XYZ } from '../Math/XYZ.js';
 import type { BoundingBox } from '../Math/BoundingBox.js';
 import { TableStyle } from '../Objects/TableStyle.js';
 import type { CadDocument } from '../CadDocument.js';
-import type { TextStyle } from '../Tables/TextStyle.js';
+import { TextStyle } from '../Tables/TextStyle.js';
 import type { AttributeDefinition } from './AttributeDefinition.js';
 import type { BlockRecord } from '../Tables/BlockRecord.js';
 import type { Field } from '../Objects/Field.js';
@@ -369,7 +369,7 @@ export class CellStyle extends ContentFormat {
 		super.owner = value;
 		for (const border of [this.topBorder, this.rightBorder, this.bottomBorder, this.leftBorder, this.horizontalInsideBorder, this.verticalInsideBorder]) border.owner = value;
 	}
-	backgroundColor: Color = Color.byBlock;
+	backgroundColor: Color = Color.byLayer;
 	bottomBorder: CellBorder = new CellBorder(CellEdgeFlags.Bottom);
 	bottomMargin: number = 0.06;
 	cellAlignment: CellAlignmentType = CellAlignmentType.None;
