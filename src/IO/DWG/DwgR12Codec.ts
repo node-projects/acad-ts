@@ -2,7 +2,9 @@ import { CadDocument } from '../../CadDocument.js';
 import { ACadVersion } from '../../ACadVersion.js';
 import { DxfWriter } from '../DXF/DxfWriter.js';
 import { DxfReader } from '../DXF/DxfReader.js';
-import { encodeCadString, decodeCadString } from '../TextEncoding.js';
+import { encodeCadString, decodeCadString, getDecoderEncodingLabel } from '../TextEncoding.js';
+import { CadUtils } from '../../CadUtils.js';
+import { readLegacyHeader } from './DwgLegacyHeader.js';
 import { CRC } from './CRC.js';
 import { r12Template } from './DwgR12Template.js';
 import { NotificationEventHandler, NotificationEventArgs, NotificationType } from '../NotificationEventHandler.js';
@@ -12,7 +14,7 @@ type RecordData = Pair[];
 type Primitive = 'byte' | 'short' | 'long' | 'double' | 'text';
 const types: Record<string, number> = { LINE: 1, POINT: 2, CIRCLE: 3, SHAPE: 4, TEXT: 7,
 	ARC: 8, TRACE: 9, SOLID: 11, BLOCK: 12, ENDBLK: 13, INSERT: 14, ATTDEF: 15,
-	ATTRIB: 16, SEQEND: 17, POLYLINE: 19, VERTEX: 20, '3DFACE': 22 };
+	ATTRIB: 16, SEQEND: 17, POLYLINE: 19, VERTEX: 20, '3DFACE': 22, DIMENSION: 23, VIEWPORT: 24 };
 const tableHeaders: Record<string, number> = { BLOCK: 44, LAYER: 54, STYLE: 64, LTYPE: 74, VIEW: 84,
 	UCS: 0x3ef, VPORT: 0x500, APPID: 0x512, DIMSTYLE: 0x522, VX: 0x69f };
 const headerFields: [string, number, number[], Primitive][] = [
@@ -81,12 +83,16 @@ export class DwgR12Codec {
 	private nextHandle = 1;
 	private writtenHandles = new Set<number>();
 	private checkCrc = false;
-	constructor(private readonly encoding = 'windows-1252') {}
+	private r11Plus = true;
+	private blockStart = 0;
+	private extraStart = 0;
+	private extraEnd = 0;
+	constructor(private encoding = 'windows-1252') {}
 	private field(record: RecordData, bytes: Bytes, read: boolean, code: number, type: Primitive, reference?: string): void {
 		if (read) {
 			let v = bytes.read(type);
 			if (type === 'double' && code >= 50 && code <= 58) v = String(Number(v) * 180 / Math.PI);
-			if (reference) v = reference === 'LTYPE' && Number(v) < 0 ? Number(v) === -2 ? 'BYBLOCK' : 'BYLAYER'
+			if (reference) v = reference === 'LTYPE' && (Number(v) < 0 || Number(v) >= 32766 || (!this.r11Plus && Number(v) === 255)) ? (Number(v) === -2 || Number(v) === 32766 || Number(v) === 255) ? 'BYBLOCK' : 'BYLAYER'
 				: value(this.tables.get(reference)?.[Number(v)] ?? [], 2, reference === 'LTYPE' ? 'BYLAYER' : 'STANDARD');
 			record.push([code, v]);
 		} else {
@@ -129,6 +135,16 @@ export class DwgR12Codec {
 				extrusion(shift * 128); optional(shift * 256, name === 'TEXT' ? 73 : 74, 'byte'); break;
 			}
 			case 'BLOCK': point(10); optional(2, 1, 'text'); optional(4, 2, 'text'); break;
+			case 'SHAPE': point(10); field(40); field(2, 'byte'); optional(1, 50); optional(2, 7, 'byte', 'STYLE'); optional(4, 41); optional(8, 51); break;
+			case 'DIMENSION':
+				field(2, 'short', 'BLOCK'); point(10, 3); point(11);
+				if (opts & 1) point(12);
+				optional(2, 70, 'byte'); optional(4, 1, 'text');
+				for (const [bit, code] of [[8, 13], [16, 14], [32, 15], [64, 16]]) if (opts & bit) point(code, code === 16 && this.r11Plus ? 2 : 3);
+				optional(128, 40); optional(256, 50); optional(512, 52); optional(1024, 53); extrusion(0x4000); optional(0x8000, 3, 'short', 'DIMSTYLE');
+				if (!record.some(pair => pair[0] === 70)) record.push([70, '0']);
+				break;
+			case 'VIEWPORT': point(10, 3); field(40); field(41); field(69, 'short'); break;
 			case 'ENDBLK': break;
 			case 'SEQEND': if (read) bytes.read('long'); else bytes.write('long', '0'); break;
 			case 'INSERT':
@@ -150,6 +166,30 @@ export class DwgR12Codec {
 		}
 		return opts;
 	}
+	private readExtendedData(record: RecordData, bytes: Bytes): void {
+		const length = Number(bytes.read('short')), end = bytes.position + length;
+		if (length < 0 || end > bytes.data.length) throw new Error('Truncated legacy extended data.');
+		while (bytes.position < end) {
+			const code = 1000 + Number(bytes.read('byte'));
+			if (code === 1000 || code === 1004) {
+				const size = Number(bytes.read('byte')), start = bytes.position;
+				bytes.position += size;
+				if (bytes.position > end) throw new Error('Truncated legacy extended data value.');
+				const value = bytes.data.subarray(start, bytes.position);
+				record.push([code, code === 1000 ? decodeCadString(value, this.encoding) : Array.from(value, b => b.toString(16).padStart(2, '0')).join('')]);
+			} else if (code === 1001 || code === 1003) this.field(record, bytes, true, code, 'short', code === 1001 ? 'APPID' : 'LAYER');
+			else if (code === 1002) record.push([code, Number(bytes.read('byte')) ? '}' : '{']);
+			else if (code === 1005) {
+				let handle = ''; for (let i = 0; i < 8; i++) handle += Number(bytes.read('byte')).toString(16).padStart(2, '0');
+				record.push([code, handle]);
+			} else if (code >= 1010 && code <= 1013) for (const offset of [0, 10, 20]) this.field(record, bytes, true, code + offset, 'double');
+			else if (code >= 1040 && code <= 1042) this.field(record, bytes, true, code, 'double');
+			else if (code === 1070 || code === 1071) this.field(record, bytes, true, code, code === 1070 ? 'short' : 'long');
+			else throw new Error(`Unknown legacy extended data code ${code}.`);
+		}
+		if (bytes.position !== end) throw new Error('Invalid legacy extended data size.');
+	}
+
 	private encode(record: RecordData): Uint8Array {
 		const name = value(record, 0), type = types[name];
 		if (!type) throw new Error('Unsupported R12 DWG entity: ' + name);
@@ -164,8 +204,8 @@ export class DwgR12Codec {
 		if (flags & 64) bytes.write('byte', '0');
 		if (flags & 1) bytes.write('byte', value(record, 62));
 		if (flags & 2) this.field(record, bytes, false, 6, 'short', 'LTYPE');
-		if (flags & 4) bytes.write('double', value(record, 30));
 		if (flags & 8) bytes.write('double', value(record, 39));
+		if (flags & 4) bytes.write('double', value(record, 30));
 		let handleNumber = parseInt(value(record, 5, '0'), 16);
 		if (!handleNumber || this.writtenHandles.has(handleNumber)) handleNumber = this.nextHandle++;
 		this.writtenHandles.add(handleNumber);
@@ -194,79 +234,122 @@ export class DwgR12Codec {
 			offset += bytes.length;
 		}
 	}
-	private decode(data: Uint8Array, strict: boolean, warn: (message: string) => void): RecordData[] {
+	private decode(data: Uint8Array, strict: boolean, warn: (message: string) => void, start = 0, end = data.length, stopAtEndBlock = false): RecordData[] {
 		const result: RecordData[] = [];
-		for (let offset = 0; offset < data.length;) {
+		const visited = new Set<number>();
+		let returnPosition = -1;
+		for (let offset = start; offset !== end && offset < data.length;) {
+			if (visited.has(offset)) { if (returnPosition >= 0 && !visited.has(returnPosition)) { offset = returnPosition; returnPosition = -1; } else break; }
+			visited.add(offset);
 			if (offset + 4 > data.length) throw new Error('Truncated R12 entity header.');
 			const view = new DataView(data.buffer, data.byteOffset + offset, data.length - offset), size = view.getUint16(2, true);
-			if (size < 10 || offset + size > data.length) throw new Error('Invalid R12 entity record size at ' + offset);
+			if (size < 8 || offset + size > data.length) throw new Error('Invalid legacy entity record size at ' + offset);
 			const raw = data.subarray(offset, offset + size); offset += size;
-			if (this.checkCrc && CRC.applyCrc8(0xc0c1, raw.subarray(0, -2)) !== view.getUint16(size - 2, true)) throw new Error('R12 entity CRC mismatch.');
+			if (this.r11Plus && this.checkCrc && raw[0] !== 18 && CRC.applyCrc8(0xc0c1, raw.subarray(0, -2)) !== view.getUint16(size - 2, true)) throw new Error('R12 entity CRC mismatch.');
 			const type = raw[0] & 127; if (raw[0] & 128) continue;
-			const name = Object.keys(types).find(n => types[n] === type);
+			if (type === 18) {
+				const address = view.getUint32(4, true), flag = address >>> 24;
+				returnPosition = offset;
+				offset = (address & 0x00ffffff) + (flag === 0x80 ? this.extraStart : flag === 0x40 ? this.blockStart : 0);
+				continue;
+			}
+			if (offset === this.extraEnd && returnPosition >= 0) { offset = returnPosition; returnPosition = -1; }
+			const name = type === 21 ? 'LINE' : Object.keys(types).find(n => types[n] === type);
 			if (!name) { const message = 'Unsupported R12 DWG entity type ' + type; if (strict) throw new Error(message); warn(message); continue; }
-			const record: RecordData = [[0, name]], bytes = new Bytes(raw.subarray(0, -2), this.encoding); bytes.position = 8;
+			const record: RecordData = [[0, name]], bytes = new Bytes(this.r11Plus ? raw.subarray(0, -2) : raw, this.encoding); bytes.position = 8;
 			const flags = raw[1], opts = view.getUint16(6, true);
 			record.push([8, value(this.tables.get('LAYER')?.[view.getUint16(4, true)] ?? [], 2, '0')]);
 			try {
 				let extra = 0;
-				if (flags & 64) { extra = Number(bytes.read('byte')); record.push([67, '1']); }
-				if (extra & 2) { const length = Number(bytes.read('short')); bytes.position += length; warn('R12 extended entity data is not retained.'); }
+				if (this.r11Plus && flags & 64) extra = Number(bytes.read('byte'));
+				if (extra & 2) this.readExtendedData(record, bytes);
 				if (flags & 1) this.field(record, bytes, true, 62, 'byte');
-				if (flags & 2) this.field(record, bytes, true, 6, 'short', 'LTYPE');
+				if (flags & 2) this.field(record, bytes, true, 6, this.r11Plus ? 'short' : 'byte', 'LTYPE');
+				if (this.r11Plus && flags & 8) this.field(record, bytes, true, 39, 'double');
 				if (flags & 4 && !['LINE', 'POINT', '3DFACE'].includes(name)) this.field(record, bytes, true, 30, 'double');
-				if (flags & 8) this.field(record, bytes, true, 39, 'double');
+				if (!this.r11Plus && flags & 8) this.field(record, bytes, true, 39, 'double');
 				if (flags & 32) {
 					const length = Number(bytes.read('byte')); let handle = '';
 					for (let i = 0; i < length; i++) handle += Number(bytes.read('byte')).toString(16).padStart(2, '0');
 					record.push([5, handle]);
 				}
-				if (extra & 4) bytes.read('short');
+				if (extra & 4) { bytes.read('short'); record.push([67, '1']); }
 				if (name === 'POLYLINE' && opts & 0x8000) throw new Error('R12 overflow polylines are unsupported.');
 				this.geometry(name, record, bytes, true, opts, flags);
-				if (bytes.position > raw.length - 2) throw new Error('Truncated R12 ' + name + ' record.');
+				if (bytes.position > raw.length - (this.r11Plus ? 2 : 0)) throw new Error('Truncated legacy ' + name + ' record.');
 				result.push(record);
+				if (stopAtEndBlock && name === 'ENDBLK') break;
 			} catch (error) { if (strict) throw error; warn(String(error)); }
 		}
 		return result;
 	}
 	read(data: Uint8Array, strict: boolean, warn: (message: string) => void, checkCrc = false): CadDocument {
 		this.checkCrc = checkCrc;
-		if (data.length < 0x6bf) throw new Error('Truncated R12 DWG header.');
+		const version = String.fromCharCode(...data.subarray(0, 6));
+		this.r11Plus = version !== 'AC1006';
+		if (data.length < 0x5e) throw new Error('Truncated legacy DWG header.');
 		const view = new DataView(data.buffer, data.byteOffset, data.length);
+		if (data.length > 0x3fb) this.encoding = getDecoderEncodingLabel(CadUtils.getCodePage(view.getUint16(0x3f9, true)));
 		const range = (start: number, size: number) => {
 			if (start < 0 || size < 0 || start + size > data.length) throw new Error('Invalid R12 DWG section bounds.');
 			return data.subarray(start, start + size);
 		};
-		const crcPosition = view.getUint32(20, true) - 18;
-		if (crcPosition !== 0x6bd && crcPosition !== 0x6bb) throw new Error('Unsupported R12 header layout.');
-		if (this.checkCrc && CRC.applyCrc8(0xc0c1, data.subarray(0, crcPosition)) !== view.getUint16(crcPosition, true)) throw new Error('R12 header CRC mismatch.');
+		const headerEnd = view.getUint32(20, true);
+		const crcPosition = headerEnd - (this.r11Plus ? 18 : 0);
+		range(0, headerEnd);
+		if (this.r11Plus && this.checkCrc && CRC.applyCrc8(0xc0c1, data.subarray(0, crcPosition)) !== view.getUint16(crcPosition, true)) throw new Error('R12 header CRC mismatch.');
 		for (const [name, header] of Object.entries(tableHeaders)) {
+			if (header + 10 > crcPosition || (name === 'APPID' && view.getUint16(17, true) < 160) || (!this.r11Plus && ['DIMSTYLE', 'VX'].includes(name))) continue;
 			const size = view.getUint16(header, true), count = view.getUint16(header + 2, true), start = view.getUint32(header + 6, true);
 			const records: RecordData[] = []; this.tables.set(name, records);
 			if (count && size < 35) throw new Error('Invalid R12 table record size.');
 			const table = range(start, count * size);
 			for (let i = 0; i < count; i++) {
 				const raw = table.subarray(i * size, (i + 1) * size);
-				if (this.checkCrc && CRC.applyCrc8(0xc0c1, raw.subarray(0, -2)) !== new DataView(raw.buffer, raw.byteOffset).getUint16(size - 2, true)) throw new Error('R12 ' + name + ' CRC mismatch.');
+				if (this.r11Plus && this.checkCrc && CRC.applyCrc8(0xc0c1, raw.subarray(0, -2)) !== new DataView(raw.buffer, raw.byteOffset).getUint16(size - 2, true)) throw new Error('R12 ' + name + ' CRC mismatch.');
 				const end = raw.subarray(1, 33).indexOf(0), record: RecordData = [[0, name], [2, decodeCadString(raw.subarray(1, end < 0 ? 33 : end + 1), this.encoding)], [70, String(raw[0] & 127)]];
 				if (name === 'BLOCK') {
 					let blockName = value(record, 2);
 					if (/^\*[A-Z]$/i.test(blockName) || records.some(r => value(r, 2) === blockName)) blockName += i;
 					record[1][1] = blockName;
 				}
-				const bytes = new Bytes(raw, this.encoding); bytes.position = 35;
-				if (name === 'BLOCK') this.blockOffsets.push(bytes.view.getUint32(35, true) & 0x3fffffff);
+				const bytes = new Bytes(raw, this.encoding); bytes.position = this.r11Plus ? 35 : 33;
+				if (name === 'BLOCK') this.blockOffsets.push(bytes.view.getUint32(bytes.position, true) & 0x00ffffff);
 				if (name === 'LAYER') { this.field(record, bytes, true, 62, 'short'); this.field(record, bytes, true, 6, 'short', 'LTYPE'); }
 				if (name === 'STYLE') {
 					for (const c of [40, 41, 50]) this.field(record, bytes, true, c, 'double');
 					this.field(record, bytes, true, 71, 'byte'); this.field(record, bytes, true, 42, 'double');
-					record.push([3, decodeCadString(raw.subarray(68, 132), this.encoding).replace(/\0.*$/, '')], [4, decodeCadString(raw.subarray(132, 196), this.encoding).replace(/\0.*$/, '')]);
+					const start = this.r11Plus ? 68 : 66;
+					record.push([3, decodeCadString(raw.subarray(start, start + 64), this.encoding).replace(/\0.*$/, '')], [4, decodeCadString(raw.subarray(start + 64, start + 128), this.encoding).replace(/\0.*$/, '')]);
 				}
 				if (name === 'LTYPE') {
-					record.push([3, decodeCadString(raw.subarray(35, 83), this.encoding).replace(/\0.*$/, '')], [72, String(raw[83])], [73, String(raw[84])]);
-					bytes.position = 85; this.field(record, bytes, true, 40, 'double');
-					for (let j = 0; j < Math.min(raw[84], 12); j++) this.field(record, bytes, true, 49, 'double');
+					const start = this.r11Plus ? 35 : 33;
+					record.push([3, decodeCadString(raw.subarray(start, start + 48), this.encoding).replace(/\0.*$/, '')], [72, String(raw[start + 48] || 65)], [73, String(raw[start + 49])]);
+					bytes.position = start + 50; this.field(record, bytes, true, 40, 'double');
+					for (let j = 0; j < Math.min(raw[start + 49], 12); j++) this.field(record, bytes, true, 49, 'double');
+				}
+				const field = (code: number, type: Primitive = 'double') => this.field(record, bytes, true, code, type);
+				const point = (code: number, dimensions = 3) => { for (let k = 0; k < dimensions; k++) field(code + k * 10); };
+				if (name === 'UCS') { point(10); point(11); point(12); }
+				if (name === 'VIEW') {
+					field(40); point(10, 2); field(41); point(11); bytes.read('short'); point(12);
+					for (const code of [42, 43, 44, 50]) field(code);
+					field(71, 'short');
+				}
+				if (name === 'VPORT') {
+					point(10, 2); point(11, 2); point(17); point(16); field(51); field(40); point(12, 2);
+					for (const code of [41, 42, 43, 44]) field(code);
+					for (const code of [71, 72, 73, 74, 75, 76, 77, 78]) field(code, 'short');
+					field(50); point(13, 2); point(14, 2); point(15, 2);
+				}
+				if (name === 'DIMSTYLE') {
+					for (const code of [40, 41, 42, 43, 44, 45, 46, 47, 48, 140, 141, 142, 143, 144, 145]) field(code);
+					for (const code of [71, 72, 73, 74, 75, 76, 77, 78, 170, 171, 172, 173, 174, 175]) field(code, 'byte');
+					for (const [code, size] of [[3, 16], [4, 16], [5, 33], [6, 33], [7, 33]]) {
+						record.push([code, decodeCadString(raw.subarray(bytes.position, bytes.position + size), this.encoding).replace(/\0.*$/, '')]); bytes.position += size;
+					}
+					for (const code of [176, 177, 178]) field(code, 'short');
+					field(146); field(147);
 				}
 				if (!(raw[0] & 128)) records.push(record); else records.push([[0, name], [2, '']]);
 			}
@@ -274,17 +357,21 @@ export class DwgR12Codec {
 		// LAYER references precede LTYPE on disk; resolve them after all tables exist.
 		for (const record of this.tables.get('LAYER') ?? []) {
 			const i = (this.tables.get('LAYER') ?? []).indexOf(record), h = tableHeaders.LAYER;
-			const p = view.getUint32(h + 6, true) + i * view.getUint16(h, true) + 37;
+			const p = view.getUint32(h + 6, true) + i * view.getUint16(h, true) + (this.r11Plus ? 37 : 35);
 			const ref = value(this.tables.get('LTYPE')?.[view.getUint16(p, true)] ?? [], 2, 'CONTINUOUS');
 			const pair = record.find(p => p[0] === 6); if (pair) pair[1] = ref;
 		}
-		const model = this.decode(range(view.getUint32(20, true), view.getUint32(24, true) - view.getUint32(20, true)), strict, warn);
-		const blockStart = view.getUint32(28, true), blockSize = view.getUint32(32, true) & 0x3fffffff;
+		const blockStart = view.getUint32(28, true), blockSize = view.getUint32(32, true) & 0x00ffffff;
+		this.blockStart = blockStart;
+		this.extraStart = view.getUint32(36, true); this.extraEnd = this.extraStart + (view.getUint32(40, true) & 0x00ffffff);
+		range(headerEnd, view.getUint32(24, true) - headerEnd);
+		const model = this.decode(data, strict, warn, headerEnd, view.getUint32(24, true));
 		const blocks: RecordData[] = [];
 		for (let i = 0; i < this.blockOffsets.length; i++) {
-			const start = this.blockOffsets[i], end = i + 1 < this.blockOffsets.length ? this.blockOffsets[i + 1] : blockSize;
+			const start = this.blockOffsets[i], end = blockSize;
 			if (!value(this.tables.get('BLOCK')?.[i] ?? [], 2)) continue;
-			const records = this.decode(range(blockStart + start, end - start), strict, warn);
+			range(blockStart + start, end - start);
+			const records = this.decode(data, strict, warn, blockStart + start, blockStart + end, true);
 			const begin = records.find(r => value(r, 0) === 'BLOCK');
 			if (begin) {
 				for (let p = begin.length - 1; p >= 0; p--) if (begin[p][0] === 2) begin.splice(p, 1);
@@ -293,18 +380,27 @@ export class DwgR12Codec {
 		}
 		const pairs: Pair[] = [[0, 'SECTION'], [2, 'HEADER'], [9, '$ACADVER'], [1, 'AC1009'], [9, '$DWGCODEPAGE'], [3, 'ANSI_1252']];
 		for (const [name, offset, codes, type] of headerFields) {
+			if (offset + codes.length * (type === 'double' ? 8 : 2) > crcPosition) continue;
 			const bytes = new Bytes(data); bytes.position = offset; pairs.push([9, name]);
 			for (const code of codes) pairs.push([code, bytes.read(type)]);
 		}
 		pairs.push([0, 'ENDSEC'], [0, 'SECTION'], [2, 'TABLES']);
 		for (const [name, records] of this.tables) {
-			if (!['LAYER', 'LTYPE', 'STYLE', 'APPID'].includes(name)) continue;
+			if (!['LAYER', 'LTYPE', 'STYLE', 'APPID', 'UCS', 'VIEW', 'VPORT', 'DIMSTYLE'].includes(name)) continue;
 			pairs.push([0, 'TABLE'], [2, name], [70, String(records.length)], ...records.filter(r => value(r, 2)).flat(), [0, 'ENDTAB']);
 		}
 		pairs.push([0, 'ENDSEC'], [0, 'SECTION'], [2, 'BLOCKS'], ...blocks.flat(), [0, 'ENDSEC'], [0, 'SECTION'], [2, 'ENTITIES'], ...model.flat(), [0, 'ENDSEC'], [0, 'EOF']);
 		const document = DxfReader.readFromStream(encodeCadString(pairs.map(([c, v]) => c + '\n' + v + '\n').join(''), this.encoding));
-		document.header.version = ACadVersion.AC1009;
-		originalHeaders.set(document, data.slice(0, crcPosition)); return document;
+		document.header.version = this.r11Plus ? ACadVersion.AC1009 : ACadVersion.AC1006;
+		readLegacyHeader(data, document.header, crcPosition, this.encoding);
+		for (const [table, offset, property] of [['LAYER', 330, 'currentLayerName'], ['STYLE', 398, 'currentTextStyleName'], ['LTYPE', 797, 'currentLineTypeName'], ['DIMSTYLE', 1324, 'currentDimensionStyleName']] as const) {
+			if (offset + 2 > crcPosition) continue;
+			const index = view.getInt16(offset, true), entry = this.tables.get(table)?.[index];
+			if (entry && value(entry, 2)) Reflect.set(document.header, property, value(entry, 2));
+			else if (table === 'LTYPE' && (index === 32766 || (!this.r11Plus && index === 255))) document.header.currentLineTypeName = 'ByBlock';
+		}
+		if (this.r11Plus && (crcPosition === 0x6bd || crcPosition === 0x6bb)) originalHeaders.set(document, data.slice(0, crcPosition));
+		return document;
 	}
 	write(document: CadDocument, notification?: NotificationEventHandler): Uint8Array {
 		const chunks: string[] = [];

@@ -66,7 +66,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 	}
 
 	read(): CadDocument {
-		if (String.fromCharCode(...this._fileBytes.subarray(0, 6)) === 'AC1009') {
+		if (['AC1006', 'AC1009'].includes(String.fromCharCode(...this._fileBytes.subarray(0, 6)))) {
 			this._document = new DwgR12Codec().read(this._fileBytes, !this.configuration.failsafe,
 				message => this.onNotification?.(this, new NotificationEventArgs(message, NotificationType.NotSupported)), this.configuration.crcCheck);
 			return this._document;
@@ -110,7 +110,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 	}
 
 	readPreview(): DwgPreview | null {
-		if (String.fromCharCode(...this._fileBytes.subarray(0, 6)) === 'AC1009') return null;
+		if (['AC1006', 'AC1009'].includes(String.fromCharCode(...this._fileBytes.subarray(0, 6)))) return null;
 		this._fileHeader = this._fileHeader ?? this.readFileHeader();
 
 		if (this._fileHeader.previewAddress < 0) return null;
@@ -126,7 +126,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 	}
 
 	readHeader(): CadHeader {
-		if (String.fromCharCode(...this._fileBytes.subarray(0, 6)) === 'AC1009') return this.read().header;
+		if (['AC1006', 'AC1009'].includes(String.fromCharCode(...this._fileBytes.subarray(0, 6)))) return this.read().header;
 		this._fileHeader = this._fileHeader ?? this.readFileHeader();
 
 		const header = new CadHeader();
@@ -151,7 +151,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 		const versionStr = String.fromCharCode(...this._fileBytes.subarray(0, 6));
 		const version = CadUtils.getVersionFromName(versionStr);
 		const fileHeader = DwgFileHeader.createFileHeader(version)!;
-		if (version === ACadVersion.AC1009) {
+		if (version === ACadVersion.AC1009 || version === ACadVersion.AC1006) {
 			fileHeader.acadMaintenanceVersion = this._fileBytes[11]; fileHeader.drawingCodePage = 30;
 			return fileHeader;
 		}
