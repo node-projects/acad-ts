@@ -1231,6 +1231,7 @@ export abstract class DxfSectionWriterBase {
       this._writer.write(41, vertex.endWidth);
       this._writer.write(42, vertex.bulge);
       this._writer.write(50, vertex.curveTangent);
+      if (this.version >= ACadVersion.AC1024) this._writer.writeIfNotDefault(91, vertex.id, 0);
     } else if (vertex instanceof VertexFaceRecord) {
       this._writer.write(71, vertex.index1);
       this._writer.write(72, vertex.index2);
