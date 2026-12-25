@@ -3183,8 +3183,8 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeBitDouble(mtext.height);
 		this._writer.writeBitShort(mtext.attachmentPoint);
 		this._writer.writeBitShort(mtext.drawingDirection);
-		this._writer.writeBitDouble(0);
-		this._writer.writeBitDouble(0);
+		this._writer.writeBitDouble(mtext.verticalHeight);
+		this._writer.writeBitDouble(mtext.horizontalWidth);
 		this._writer.writeVariableText(mtext.value);
 		this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, mtext.style);
 

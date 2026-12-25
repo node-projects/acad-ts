@@ -2100,8 +2100,8 @@ export class DwgObjectReader extends DwgSectionIO {
     mtext.height = this._objectReader.readBitDouble();
     mtext.attachmentPoint = this._objectReader.readBitShort() as AttachmentPointType;
     mtext.drawingDirection = this._objectReader.readBitShort() as DrawingDirectionType;
-    this._objectReader.readBitDouble();
-    this._objectReader.readBitDouble();
+    mtext.verticalHeight = this._objectReader.readBitDouble();
+    mtext.horizontalWidth = this._objectReader.readBitDouble();
     mtext.value = this._textReader.readVariableText();
     template.styleHandle = this._handleReference();
     if (this.r2000Plus) {
