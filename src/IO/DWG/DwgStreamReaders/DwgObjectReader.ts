@@ -2800,10 +2800,10 @@ export class DwgObjectReader extends DwgSectionIO {
     if (this.r13_14Only) {
       dimStyle.generateTolerances = this._objectReader.readBit();
       dimStyle.limitsGeneration = this._objectReader.readBit();
+        dimStyle.textInsideHorizontal = this._objectReader.readBit();
       dimStyle.textOutsideHorizontal = this._objectReader.readBit();
       dimStyle.suppressFirstExtensionLine = this._objectReader.readBit();
       dimStyle.suppressSecondExtensionLine = this._objectReader.readBit();
-      dimStyle.textInsideHorizontal = this._objectReader.readBit();
       dimStyle.alternateUnitDimensioning = this._objectReader.readBit();
       dimStyle.textOutsideExtensions = this._objectReader.readBit();
       dimStyle.separateArrowBlocks = this._objectReader.readBit();
