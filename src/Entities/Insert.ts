@@ -138,18 +138,32 @@ export class Insert extends Entity {
 		}
 
 		const transform = this.getTransform();
+		const normal = this.normal.getLength() === 0 ? XYZ.axisZ : this.normal.normalize();
+		const xAxis = (Math.abs(normal.x) < 1 / 64 && Math.abs(normal.y) < 1 / 64 ? XYZ.axisY : XYZ.axisZ).cross(normal).normalize();
+		const yAxis = normal.cross(xAxis).normalize();
+		for (let row = 0; row < Math.max(1, this.rowCount); row++) {
+		for (let column = 0; column < Math.max(1, this.columnCount); column++) {
+			const x = column * this.columnSpacing, y = row * this.rowSpacing;
+			const u = x * Math.cos(this.rotation) - y * Math.sin(this.rotation);
+			const v = x * Math.sin(this.rotation) + y * Math.cos(this.rotation);
+			const offset = new XYZ(xAxis.x * u + yAxis.x * v, xAxis.y * u + yAxis.y * v, xAxis.z * u + yAxis.z * v);
+			const cellTransform = new Transform(new XYZ(transform.translation.x + offset.x, transform.translation.y + offset.y, transform.translation.z + offset.z), transform.scale, transform.eulerRotation);
 		for (const entity of this.block.getSortedEntities()) {
 			if (entity instanceof AttributeDefinition) {
 				continue;
 			}
 
 			const clone = entity.clone() as Entity;
-			clone.applyTransform(transform);
+			clone.applyTransform(cellTransform);
 			yield clone;
 		}
 
 		for (const attribute of this.attributes) {
-			yield attribute.clone() as Entity;
+			const clone = attribute.clone() as Entity;
+			clone.applyTransform(Transform.createTranslation(offset));
+			yield clone;
+		}
+		}
 		}
 	}
 
