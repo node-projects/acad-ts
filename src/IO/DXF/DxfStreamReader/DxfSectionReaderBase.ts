@@ -2419,7 +2419,10 @@ export abstract class DxfSectionReaderBase {
     }
 
     if (map instanceof DxfMap) {
-      if (!this.currentSubclass) {
+      if (!this.currentSubclass || this._builder.version < ACadVersion.AC1012) {
+        for (const subClass of [...map.subClasses.values()].reverse()) {
+          if (this.tryAssignCurrentValue(cadObject, subClass)) return true;
+        }
         return false;
       }
 
