@@ -192,6 +192,8 @@ export class DwgR12Codec {
 
 	private encode(record: RecordData): Uint8Array {
 		const name = value(record, 0), type = types[name];
+		// The legacy reader supports more record types than the existing R12 writer.
+		if (name === 'DIMENSION' || name === 'VIEWPORT') throw new Error('Unsupported R12 DWG output entity: ' + name);
 		if (!type) throw new Error('Unsupported R12 DWG entity: ' + name);
 		const bytes = new Bytes(new Uint8Array(0x10000), this.encoding); bytes.position = 8;
 		let flags = 32;
