@@ -435,7 +435,7 @@ export abstract class DxfSectionWriterBase {
       this._writeShape(entity, map);
     } else if (entity instanceof ProxyEntity) {
       this._writeProxyEntity(entity);
-    } else if (entity instanceof ExtrudedSurface || entity instanceof LoftedSurface || entity instanceof RevolvedSurface || entity instanceof SweptSurface) {
+    } else if (entity instanceof Surface) {
       this._writeModelerGeometry(entity);
       writeDxfSurfaceData(this._writer, entity);
     } else if (entity instanceof Region || entity instanceof Solid3D || entity instanceof CadBody) {
@@ -475,7 +475,6 @@ export abstract class DxfSectionWriterBase {
       this.notify(`Entity ${entity.objectName} is not supported by R12 DXF.`, NotificationType.NotImplemented);
       return false;
     }
-    if (entity instanceof Surface && !(entity instanceof ExtrudedSurface || entity instanceof LoftedSurface || entity instanceof RevolvedSurface || entity instanceof SweptSurface)) return false;
     if (entity instanceof UnknownEntity) {
       return false;
     }
