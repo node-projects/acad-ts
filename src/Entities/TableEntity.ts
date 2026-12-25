@@ -277,9 +277,9 @@ export class ContentFormat {
 	propertyFlags: number = 0;
 	propertyOverrideFlags: TableCellStylePropertyFlags = 0;
 	rotation: number = 0;
-	scale: number = 0;
-	textHeight: number = 0;
-	private _textStyle: TextStyle | null = null;
+	scale: number = 1;
+	textHeight: number = 0.18;
+	private _textStyle: TextStyle | null = TextStyle.default;
 	get textStyle(): TextStyle | null {
 		if (this._textStyle && this.owner?.document?.textStyles) {
 			this._textStyle = this.owner.document.textStyles.tryAdd(this._textStyle);
@@ -371,25 +371,25 @@ export class CellStyle extends ContentFormat {
 	}
 	backgroundColor: Color = Color.byBlock;
 	bottomBorder: CellBorder = new CellBorder(CellEdgeFlags.Bottom);
-	bottomMargin: number = 0;
+	bottomMargin: number = 0.06;
 	cellAlignment: CellAlignmentType = CellAlignmentType.None;
 	contentColor: Color = Color.byBlock;
-	contentLayoutFlags: TableCellContentLayoutFlags = 0;
+	contentLayoutFlags: TableCellContentLayoutFlags = TableCellContentLayoutFlags.Flow;
 	horizontalInsideBorder: CellBorder = new CellBorder(CellEdgeFlags.InsideHorizontal);
 	horizontalMargin: number = 0.06;
 	isFillColorOn: boolean = false;
 	leftBorder: CellBorder = new CellBorder(CellEdgeFlags.Left);
-	marginHorizontalSpacing: number = 0;
-	marginOverrideFlags: MarginFlags = 0;
-	marginVerticalSpacing: number = 0;
+	marginHorizontalSpacing: number = 0.18;
+	marginOverrideFlags: MarginFlags = MarginFlags.Override;
+	marginVerticalSpacing: number = 0.18;
 	name: string = '';
 	rightBorder: CellBorder = new CellBorder(CellEdgeFlags.Right);
-	rightMargin: number = 0;
+	rightMargin: number = 0.06;
 	styleClass: CellStyleClass = CellStyleClass.Data;
 	tableCellStylePropertyFlags: TableCellStylePropertyFlags = 0;
 	textColor: Color = Color.byBlock;
 	topBorder: CellBorder = new CellBorder(CellEdgeFlags.Top);
-	cellStyleType: CellStyleType = CellStyleType.Unknown;
+	cellStyleType: CellStyleType = CellStyleType.Table;
 	verticalInsideBorder: CellBorder = new CellBorder(CellEdgeFlags.InsideVertical);
 	verticalMargin: number = 0.06;
 	id: number = 0;

@@ -9,7 +9,7 @@ import type { CadObject } from '../CadObject.js';
 import type { CadDocument } from '../CadDocument.js';
 
 export class TableStyle extends NonGraphicalObject {
-	static get default_(): TableStyle { return new TableStyle(TableStyle.defaultName); }
+	static get default_(): TableStyle { const style = new TableStyle(TableStyle.defaultName); style.description = TableStyle.defaultName; return style; }
 
 	private _cellStyles: CellStyle[] = tableOwnedList(() => this);
 	get cellStyles(): CellStyle[] { return this._cellStyles; }
@@ -69,6 +69,9 @@ export class TableStyle extends NonGraphicalObject {
 		style.name = name;
 		style.id = id;
 		style.hasData = true;
+		style.alignment = id === 3 ? 2 : id === 4 ? 1 : 5;
+		style.styleClass = id === 3 || id === 4 ? 1 : 2;
+		if (id === 2) style.textHeight = 0.25;
 		return style;
 	}
 }
