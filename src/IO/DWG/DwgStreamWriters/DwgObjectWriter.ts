@@ -4367,8 +4367,8 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeVariableText(field.fieldCode);
 
 		this._writer.writeBitLong(field.children.length);
-		for (const f of field.children) {
-			this._writer.handleReferenceTyped(DwgReferenceType.HardOwnership, field);
+		for (const child of field.children) {
+			this._writer.handleReferenceTyped(DwgReferenceType.HardOwnership, child);
 		}
 
 		this._writer.writeBitLong(field.cadObjects.length);
