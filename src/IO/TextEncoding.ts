@@ -162,6 +162,18 @@ export function encodeCadString(value: string | null | undefined, codePage: stri
 	return encodeAsciiCompatible(text);
 }
 
+/** Preserve unsupported UTF-16 code units as AutoCAD escapes in legacy DWG text. */
+export function encodeLegacyDwgText(text: string, codePage: string | number): Uint8Array {
+	const encoding = getDecoderEncodingLabel(codePage);
+	if (encoding !== 'utf-8' && encoding !== 'utf-16le' && /[^\x00-\x7f]/.test(text)) {
+		const map = _singleByteDecoders.has(encoding) && encoding !== 'ascii'
+			? getSingleByteEncoderMap(encoding) : null;
+		text = text.replace(/[^\x00-\x7f]/g, char => map?.has(char)
+			? char : '\\U+' + char.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));
+	}
+	return encodeCadString(text, codePage);
+}
+
 export function decodeCadString(bytes: Uint8Array, codePage: string | number | null | undefined): string {
 	if (!bytes || bytes.length === 0) {
 		return '';
