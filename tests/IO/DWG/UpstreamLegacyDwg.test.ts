@@ -1,0 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { DwgReader } from '../../../src/IO/DWG/DwgReader.js';
+import { ACadVersion } from '../../../src/ACadVersion.js';
+
+it.each([[ACadVersion.AC1009, 'AC1009', 158]] as const)('reads upstream legacy DWG %s without dropping entities', (version, name, count) => {
+  const bytes = readFileSync(`tests/fixtures/legacy-dwg/upstream_${name}.dwg`);
+  const warnings: string[] = [];
+  const reader = new DwgReader(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), (_, event) => warnings.push(event.message));
+  reader.configuration.failsafe = false;
+  const document = reader.read();
+  expect(document.header.version).toBe(version);
+  expect([...document.entities]).toHaveLength(count);
+  expect([...document.layers]).toHaveLength(21);
+  expect([...document.blockRecords]).toHaveLength(102);
+  expect(document.header.dimensionTextHeight).toBeCloseTo(0.18);
+  expect(warnings).toEqual([]);
+});
