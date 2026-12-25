@@ -8,6 +8,7 @@ import { LineType } from '../../Tables/LineType.js';
 import { AttributeDefinition } from '../../Entities/AttributeDefinition.js';
 import { BlockRecord } from '../../Tables/BlockRecord.js';
 import { Field } from '../../Objects/Field.js';
+import { NotificationType } from '../NotificationEventHandler.js';
 import { CadObject } from '../../CadObject.js';
 import type { TableStyle } from '../../Objects/TableStyle.js';
 import type { CadTableStyleTemplate } from './CadTableStyleTemplate.js';
@@ -80,8 +81,10 @@ export class CadTableCellContentFormatTemplate implements ICadTemplate {
 	}
 
 	build(builder: CadDocumentBuilder): void {
-		this.format.textStyle = builder.tryGetCadObject<TextStyle>(this.textStyleHandle)
+		const style = builder.tryGetCadObject<TextStyle>(this.textStyleHandle)
 			?? (this.textStyleName ? builder.tryGetTableEntry(this.textStyleName, TextStyle) : null);
+		if (style) this.format.textStyle = style;
+		else if (this.textStyleHandle || this.textStyleName) builder.notify(`TextStyle table reference with handle: ${this.textStyleHandle} | name: ${this.textStyleName} not found for ${this.format.constructor.name}`, NotificationType.Warning);
 	}
 }
 
