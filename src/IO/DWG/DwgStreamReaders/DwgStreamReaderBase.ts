@@ -3,6 +3,8 @@ import { Color } from '../../../Color.js';
 import { Transparency } from '../../../Transparency.js';
 import { ObjectType } from '../../../Types/ObjectType.js';
 import { ACadVersion } from '../../../ACadVersion.js';
+import { CadUtils, CodePage } from '../../../CadUtils.js';
+import { getDecoderEncodingLabel } from '../../TextEncoding.js';
 import { CadNotSupportedException } from '../../../Exceptions/CadNotSupportedException.js';
 import { DwgException } from '../../../Exceptions/DwgException.js';
 import { DwgReferenceType } from '../../../Types/DwgReferenceType.js';
@@ -479,7 +481,8 @@ export abstract class DwgStreamReaderBase implements IDwgStreamReader {
 		if (textLength === 0) {
 			value = '';
 		} else {
-			value = this.readStringEncoded(textLength, this._getEncodingFromCodePage(encodingKey));
+			const codePage = CadUtils.getCodePage(encodingKey);
+			value = this.readStringEncoded(textLength, codePage === CodePage.Unknown ? this.encoding : getDecoderEncodingLabel(codePage)).replace(/\0+$/, '');
 		}
 
 		return value;
