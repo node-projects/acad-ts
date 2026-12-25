@@ -50,6 +50,7 @@ export class DwgDocumentBuilder extends CadDocumentBuilder {
 		this._ensureDefaultTableEntries();
 
 		this.headerHandles.updateHeader(this.documentToBuild.header, this);
+		if (this.configuration.createDefaults) this.documentToBuild.createDefaults();
 	}
 
 	private _attachSpaceEntities(spaceHandle: number | null, entities: Entity[]): void {

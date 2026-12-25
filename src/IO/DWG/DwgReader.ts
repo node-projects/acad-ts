@@ -69,6 +69,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 		if (['AC1006', 'AC1009'].includes(String.fromCharCode(...this._fileBytes.subarray(0, 6)))) {
 			this._document = new DwgR12Codec().read(this._fileBytes, !this.configuration.failsafe,
 				message => this.onNotification?.(this, new NotificationEventArgs(message, NotificationType.NotSupported)), this.configuration.crcCheck);
+			if (this.configuration.createDefaults) this._document.createDefaults();
 			return this._document;
 		}
 		this._document = new CadDocument(undefined, false);
