@@ -951,6 +951,7 @@ export abstract class DxfSectionWriterBase {
   }
 
   private _writeLwPolyline(polyline: LwPolyline, map: DxfMap): void {
+    const writeIds = this.version >= ACadVersion.AC1024 && polyline.vertices.some(vertex => vertex.id !== 0);
     const subclass = map.subClasses.get(DxfSubclassMarker.lwPolyline)!;
     this._writer.write(DxfCode.Subclass, DxfSubclassMarker.lwPolyline);
 
@@ -967,7 +968,7 @@ export abstract class DxfSectionWriterBase {
       this._writer.write(40, v.startWidth);
       this._writer.write(41, v.endWidth);
       this._writer.write(42, v.bulge);
-      if (this.version >= ACadVersion.AC1024 && polyline.vertices.some(vertex => vertex.id !== 0)) {
+      if (writeIds) {
         this._writer.write(91, v.id);
       }
     }
