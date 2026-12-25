@@ -3427,8 +3427,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 			entry instanceof BlockRepresentationData ||
 			entry instanceof DynamicBlockPurgePreventer
 		)) return { skip: true, notify: false };
-		if (entry instanceof UnknownNonGraphicalObject
-		) {
+		if (entry instanceof ProxyObject || entry instanceof UnknownNonGraphicalObject) {
 			return { skip: true, notify: true };
 		}
 		return { skip: false, notify: false };
@@ -3460,7 +3459,9 @@ export class DwgObjectWriter extends DwgSectionIO {
 		}
 		const { skip, notify: shouldNotify } = this._skipEntry(obj);
 		if (skip) {
-			if (shouldNotify) {
+			if (obj instanceof ProxyObject) {
+				this.notify(`Skipping ProxyObject ${obj.dxfClass?.dxfName || obj.name} (handle ${obj.handle.toString(16).toUpperCase()}) because writing its DWG payload is unsupported.`, NotificationType.Warning);
+			} else if (shouldNotify) {
 				this.notify(`Object type not implemented ${obj.constructor.name}`, NotificationType.NotImplemented);
 			}
 			return;
@@ -3499,8 +3500,6 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writeMaterial(obj);
 		} else if (obj instanceof VisualStyle) {
 			this._writeVisualStyle(obj);
-		} else if (obj instanceof ProxyObject) {
-			this._writeProxyObject(obj);
 		} else if (obj instanceof BlockRepresentationData) {
 			this._writeBlockRepresentationData(obj);
 		} else if (obj instanceof BlockReferenceObjectContextData) {
@@ -3709,10 +3708,6 @@ export class DwgObjectWriter extends DwgSectionIO {
 		}
 		this._writer.writeBit(osnap.hasLastPointRef);
 		if (osnap.hasLastPointRef) this._writeOsnapPointRef(osnap.lastPointRef, depth + 1);
-	}
-
-	private _writeProxyObject(proxy: ProxyObject): void {
-		this._writeCommonProxyData(proxy);
 	}
 
 	private _writeBlockRepresentationData(representation: BlockRepresentationData): void {
