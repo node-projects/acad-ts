@@ -134,16 +134,18 @@ export class Color {
 	}
 
 	public static approxIndex(r: number, g: number, b: number): number {
-		let prevDist = -1;
-		for (let i = 0; i < Color._indexRgb.length; i++) {
-			const dist = (r - Color._indexRgb[i][0]) + (g - Color._indexRgb[i][1]) + (b - Color._indexRgb[i][2]);
-			if (dist === 0) return i;
-			if (dist < prevDist) {
-				prevDist = dist;
-				return i;
+		let bestIndex = 1;
+		let bestDistance = Infinity;
+		for (let i = 1; i < Color._indexRgb.length; i++) {
+			const [red, green, blue] = Color._indexRgb[i];
+			const distance = (r - red) ** 2 + (g - green) ** 2 + (b - blue) ** 2;
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				bestIndex = i;
+				if (distance === 0) break;
 			}
 		}
-		return 0;
+		return bestIndex;
 	}
 
 	public equals(other: Color): boolean {
