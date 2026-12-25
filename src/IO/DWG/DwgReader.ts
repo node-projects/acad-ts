@@ -894,8 +894,9 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 
 				if (descriptor.isCompressed) {
 					// Decompress to memory stream
+					DwgReader._checkDecompressedSize(section.compressedSize, descriptor.decompressedSize);
 					const decompressed = DwgLZ77AC18Decompressor.decompress(
-						secreader.stream, secreader.position, section.decompressedSize);
+						secreader.stream.subarray(secreader.position, secreader.position + section.compressedSize), 0, descriptor.decompressedSize);
 					memoryStream.set(decompressed.subarray(0, section.decompressedSize), msPos);
 					msPos += section.decompressedSize;
 				} else {
