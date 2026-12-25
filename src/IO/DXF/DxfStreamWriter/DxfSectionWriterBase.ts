@@ -85,6 +85,7 @@ import { Color } from '../../../Color.js';
 import { IHandledCadObject } from '../../../IHandledCadObject.js';
 import { IVector } from '../../../Math/IVector.js';
 import { ExtendedDataDictionary } from '../../../XData/ExtendedDataDictionary.js';
+import { ExtendedDataLayer } from '../../../XData/ExtendedDataLayer.js';
 import { ExtendedDataRecord } from '../../../XData/ExtendedDataRecord.js';
 import { ExtendedDataBinaryChunk } from '../../../XData/ExtendedDataBinaryChunk.js';
 import { ExtendedDataControlString } from '../../../XData/ExtendedDataControlString.js';
@@ -265,6 +266,9 @@ export abstract class DxfSectionWriterBase {
           this._writer.writeVector(record.code, record.value as IVector);
         } else if (record instanceof ExtendedDataWorldCoordinate) {
           this._writer.writeVector(record.code, record.value as IVector);
+        } else if (record instanceof ExtendedDataLayer) {
+          const layer = record.resolveReference(this._document);
+          if (layer) this._writer.write(record.code, layer.name);
         } else if (typeof (record as Partial<IExtendedDataHandleReference>).resolveReference === 'function') {
           const handle = record as Partial<IExtendedDataHandleReference>;
           let h = handle.value;
