@@ -77,6 +77,10 @@ export abstract class CadObject implements IHandledCadObject, IDxfClassDefined {
 		clone.owner = null;
 		clone._reactors = null;
 		clone._extendedData = null;
+		if (this._extendedData != null) {
+			clone._extendedData = new ExtendedDataDictionary(clone);
+			for (const [app, data] of this._extendedData) clone._extendedData.addByName(app.name, data.clone());
+		}
 		clone.xDictionary = this._xdictionary?.clone() ?? null;
 
 		return clone;

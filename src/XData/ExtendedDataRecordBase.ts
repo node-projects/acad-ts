@@ -22,6 +22,12 @@ export abstract class ExtendedDataRecord {
 		return `${this.code}:${this._value}`;
 	}
 
+	public clone(): this {
+		const copy = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as this;
+		if (this._value instanceof Uint8Array) copy._value = this._value.slice();
+		return copy;
+	}
+
 	public static create(_groupCode: GroupCodeValueType, _value: unknown): ExtendedDataRecord {
 		throw new Error('ExtendedDataRecord factory not initialized');
 	}

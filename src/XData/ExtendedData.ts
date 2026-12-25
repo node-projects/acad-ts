@@ -3,6 +3,10 @@ import { ExtendedDataRecord } from './ExtendedDataRecord.js';
 export class ExtendedData {
 	public records: ExtendedDataRecord[] = [];
 
+	public clone(): ExtendedData {
+		return new ExtendedData(this.records.map(record => record.clone()));
+	}
+
 	public constructor(records?: ExtendedDataRecord[]) {
 		if (records) {
 			this.records.push(...records);
