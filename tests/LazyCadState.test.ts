@@ -75,10 +75,11 @@ it('clones and detaches unused collections without allocating or sharing them', 
   line.extendedData.addByName('EXAMPLE');
   line.addReactor(new Line());
   const clone = line.clone() as Line;
-  expect(Reflect.get(clone, '_extendedData')).toBeNull();
+  expect(clone.extendedData).not.toBe(line.extendedData);
   expect(Reflect.get(clone, '_reactors')).toBeNull();
   expect(clone.extendedData.owner).toBe(clone);
-  expect(clone.extendedData.size).toBe(0);
+  expect(clone.extendedData.size).toBe(1);
+  expect(clone.extendedData.getByName('EXAMPLE')).not.toBe(line.extendedData.getByName('EXAMPLE'));
   clone.addReactor(new Line());
   expect(clone.reactors).not.toBe(line.reactors);
   expect(line.extendedData.size).toBe(1);
