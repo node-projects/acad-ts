@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { DwgReader } from '../../../src/IO/DWG/DwgReader.js';
 import { ACadVersion } from '../../../src/ACadVersion.js';
 
-it.each([[ACadVersion.AC1009, 'AC1009', 158]] as const)('reads upstream legacy DWG %s without dropping entities', (version, name, count) => {
+it.each([[ACadVersion.AC1009, 'AC1009', 158], [ACadVersion.AC1006, 'AC1006', 155]] as const)('reads upstream legacy DWG %s without dropping entities', (version, name, count) => {
   const bytes = readFileSync(`tests/fixtures/legacy-dwg/upstream_${name}.dwg`);
   const warnings: string[] = [];
   const reader = new DwgReader(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), (_, event) => warnings.push(event.message));
