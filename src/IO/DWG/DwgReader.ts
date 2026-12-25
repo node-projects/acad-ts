@@ -931,8 +931,12 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 		// Get total length of all uncompressed pages
 		let totalLength = 0;
 		for (const page of section.localSections) {
+			if (!Number.isSafeInteger(page.offset) || page.offset < 0 || page.offset > section.compressedSize
+				|| page.decompressedSize < 0 || page.decompressedSize > section.compressedSize - page.offset) throw new Error('DWG page exceeds its section.');
+			if (!page.isEmpty) DwgReader._checkDecompressedSize(page.compressedSize, page.decompressedSize);
 			totalLength += page.decompressedSize;
 		}
+		DwgReader._checkDecompressedSize(section.compressedSize, totalLength);
 
 		const memoryStream = new Uint8Array(totalLength);
 		let msPos = 0;
@@ -948,6 +952,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 
 				// Set pointer to current page (add 0x480 offset)
 				const startPos = pageData.seeker + 0x480;
+				if (startPos < 0 || pageData.size < 0 || pageData.size > this._fileBytes.length - startPos) throw new Error('DWG page exceeds file bounds.');
 				let pageBytes = this._fileBytes.slice(startPos, startPos + pageData.size);
 
 				if (section.encoding === 4) {
@@ -978,13 +983,18 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 	// #endregion
 
 	private _getPageBuffer(pageOffset: number, compressedSize: number, uncompressedSize: number, correctionFactor: number, blockSize: number, stream: Uint8Array): Uint8Array {
+		if (![pageOffset, compressedSize, uncompressedSize, correctionFactor, blockSize].every(Number.isSafeInteger)
+			|| pageOffset < 0 || compressedSize < 0 || correctionFactor < 1 || blockSize < 1
+			|| pageOffset > stream.length || compressedSize > stream.length) throw new Error('Invalid DWG encoded page bounds.');
+		DwgReader._checkDecompressedSize(compressedSize, uncompressedSize);
 		// Avoid shifted bits
-		let v = compressedSize + 7;
-		v = v & 0xFFFFFFF8;
+		const v = Math.ceil(compressedSize / 8) * 8;
 
 		const totalSize = v * correctionFactor;
 		const factor = Math.floor((totalSize + blockSize - 1) / blockSize);
 		const length = factor * 255;
+		if (!Number.isSafeInteger(totalSize) || totalSize > stream.length || length > 0x7fffffff
+			|| length > stream.length - 0x480 - pageOffset) throw new Error('DWG encoded page exceeds the file.');
 
 		const buffer = new Uint8Array(length);
 
@@ -1000,6 +1010,13 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 		else DwgLZ77AC21Decompressor.decompress(compressedData, 0, compressedSize, decompressedData);
 
 		return decompressedData;
+	}
+
+	private static _checkDecompressedSize(compressedSize: number, decompressedSize: number): void {
+		if (![compressedSize, decompressedSize].every(Number.isSafeInteger) || compressedSize < 0 || decompressedSize < 0
+			|| compressedSize > 0x7fffffff || decompressedSize > 0x7fffffff || decompressedSize > compressedSize * 0x10000) {
+			throw new Error(`Invalid DWG page sizes: ${compressedSize} compressed, ${decompressedSize} decompressed.`);
+		}
 	}
 
 	private _readInt64(view: DataView, offset: number): number {

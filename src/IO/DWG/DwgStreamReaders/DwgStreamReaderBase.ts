@@ -111,6 +111,9 @@ export abstract class DwgStreamReaderBase implements IDwgStreamReader {
 	}
 
 	public readBytes(length: number): Uint8Array {
+		if (!Number.isSafeInteger(length) || length < 0 || length * 8 > this._stream.length * 8 - this.positionInBits()) {
+			throw new Error('DWG byte range exceeds the stream.');
+		}
 		const numArray = new Uint8Array(length);
 		this._applyShiftToArr(length, numArray);
 		return numArray;
