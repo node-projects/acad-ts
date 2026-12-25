@@ -2550,7 +2550,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writer.handleReferenceTyped(DwgReferenceType.SoftPointer, child.length > 0 ? child[child.length - 1] : null);
 		}
 
-		this._writer.handleReferenceTyped(DwgReferenceType.SoftPointer, fm.vertices.seqend);
+		this._writer.handleReferenceTyped(DwgReferenceType.HardOwnership, fm.vertices.seqend);
 	}
 
 	private _writePolyline2D(pline: Polyline2D): void {
