@@ -52,6 +52,21 @@ export enum CodePage {
 }
 
 export class CadUtils {
+	public static toSystemTime(date: Date): Uint8Array {
+		const bytes = new Uint8Array(16), view = new DataView(bytes.buffer);
+		[date.getFullYear(), date.getMonth() + 1, date.getDay(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()]
+			.forEach((value, index) => view.setInt16(index * 2, value, true));
+		return bytes;
+	}
+
+	public static fromSystemTime(bytes: Uint8Array): Date {
+		if (bytes.length !== 16) throw new Error('SYSTEMTIME requires 16 bytes.');
+		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const date = new Date(0);
+		date.setFullYear(view.getInt16(0, true), view.getInt16(2, true) - 1, view.getInt16(6, true));
+		date.setHours(view.getInt16(8, true), view.getInt16(10, true), view.getInt16(12, true), view.getInt16(14, true));
+		return date;
+	}
 	private static readonly _dxfEncodingMap: Map<string, CodePage> = new Map([
 		["gb2312", CodePage.Gb2312],
 		["kcs5601", CodePage.Ksc5601],

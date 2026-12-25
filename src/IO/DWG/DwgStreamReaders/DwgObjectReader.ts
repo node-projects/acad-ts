@@ -5257,6 +5257,7 @@ export class DwgObjectReader extends DwgSectionIO {
     if (size <= 0) return null;
     const bytes = this._mergedReaders.readBytes(size);
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (this.r2007Plus && size === 16) return CadUtils.fromSystemTime(bytes);
     if (this.r2007Plus && (size === 14 || size === 16)) {
       const dayOffset = size === 16 ? 6 : 4;
       return new Date(view.getInt16(0, true), view.getInt16(2, true) - 1,

@@ -115,6 +115,7 @@ import { IDxfStreamReader } from './IDxfStreamReader.js';
 import { DxfDocumentBuilder } from '../DxfDocumentBuilder.js';
 import { NotificationType } from '../../NotificationEventHandler.js';
 import { ACadVersion } from '../../../ACadVersion.js';
+import { CadUtils } from '../../../CadUtils.js';
 import { XY } from '../../../Math/XY.js';
 import { XYZ } from '../../../Math/XYZ.js';
 import { IVector } from '../../../Math/IVector.js';
@@ -753,9 +754,7 @@ export abstract class DxfSectionReaderBase {
         case 310: {
           const bytes = this._reader.valueAsBinaryChunk;
           if (value.valueType === CadValueType.Date && bytes.length === 16) {
-            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-            value.setValue(new Date(view.getInt16(0, true), view.getInt16(2, true) - 1, view.getInt16(6, true),
-              view.getInt16(8, true), view.getInt16(10, true), view.getInt16(12, true), view.getInt16(14, true)));
+            value.setValue(CadUtils.fromSystemTime(bytes));
           }
           break;
         }

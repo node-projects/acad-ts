@@ -86,6 +86,7 @@ import { IHandledCadObject } from '../../../IHandledCadObject.js';
 import { IVector } from '../../../Math/IVector.js';
 import { ExtendedDataDictionary } from '../../../XData/ExtendedDataDictionary.js';
 import { ExtendedDataLayer } from '../../../XData/ExtendedDataLayer.js';
+import { CadUtils } from '../../../CadUtils.js';
 import { ExtendedDataRecord } from '../../../XData/ExtendedDataRecord.js';
 import { ExtendedDataBinaryChunk } from '../../../XData/ExtendedDataBinaryChunk.js';
 import { ExtendedDataControlString } from '../../../XData/ExtendedDataControlString.js';
@@ -167,10 +168,7 @@ export abstract class DxfSectionWriterBase {
         this._writer.write(140, Number(value.value));
         break;
       case CadValueType.Date: {
-        const date = value.value as Date;
-        const bytes = new Uint8Array(16), view = new DataView(bytes.buffer);
-        [date.getFullYear(), date.getMonth() + 1, date.getDay(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()]
-          .forEach((part, index) => view.setInt16(index * 2, part, true));
+        const bytes = CadUtils.toSystemTime(value.value as Date);
         this._writer.write(92, bytes.length);
         this._writer.write(310, bytes);
         break;

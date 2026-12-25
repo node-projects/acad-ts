@@ -4485,16 +4485,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 		if (date != null) {
 			let array: Uint8Array;
 			if (this.r2007Plus) {
-				array = new Uint8Array(16);
-				const dv = new DataView(array.buffer);
-				dv.setInt16(0, date.getFullYear(), true);
-				dv.setInt16(2, date.getMonth() + 1, true);
-				dv.setInt16(4, date.getDay(), true);
-				dv.setInt16(6, date.getDate(), true);
-				dv.setInt16(8, date.getHours(), true);
-				dv.setInt16(10, date.getMinutes(), true);
-				dv.setInt16(12, date.getSeconds(), true);
-				dv.setInt16(14, date.getMilliseconds(), true);
+				array = CadUtils.toSystemTime(date);
 			} else {
 				const seconds = Math.floor((date.getTime() - new Date(1970, 0, 1).getTime()) / 1000);
 				array = new Uint8Array(8);
