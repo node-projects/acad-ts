@@ -295,6 +295,7 @@ export class DwgR12Codec {
 			return data.subarray(start, start + size);
 		};
 		const headerEnd = view.getUint32(20, true);
+		if (headerEnd > data.length) throw new Error('Truncated legacy DWG header.');
 		const crcPosition = headerEnd - (this.r11Plus ? 18 : 0);
 		range(0, headerEnd);
 		if (this.r11Plus && this.checkCrc && CRC.applyCrc8(0xc0c1, data.subarray(0, crcPosition)) !== view.getUint16(crcPosition, true)) throw new Error('R12 header CRC mismatch.');
