@@ -150,7 +150,13 @@ export abstract class DxfSectionWriterBase {
     const empty = value.isEmpty || value.value == null;
     this._writer.write(93, empty ? value.flags | 1 : value.flags);
     this._writer.write(90, value.valueType as number);
-    if (empty) { this._writer.write(304, DxfFileToken.valueEnd); return; }
+    if (empty) {
+      this._writer.write(94, value.units);
+      this._writer.write(300, value.format ?? '');
+      this._writer.write(302, value.formattedValue ?? '');
+      this._writer.write(304, DxfFileToken.valueEnd);
+      return;
+    }
 
     switch (value.valueType) {
       case CadValueType.Unknown:
@@ -159,9 +165,15 @@ export abstract class DxfSectionWriterBase {
       case CadValueType.Double:
         this._writer.write(140, Number(value.value));
         break;
-      case CadValueType.Date:
-        this._writer.write(91, 0);
+      case CadValueType.Date: {
+        const date = value.value as Date;
+        const bytes = new Uint8Array(16), view = new DataView(bytes.buffer);
+        [date.getFullYear(), date.getMonth() + 1, date.getDay(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()]
+          .forEach((part, index) => view.setInt16(index * 2, part, true));
+        this._writer.write(92, bytes.length);
+        this._writer.write(310, bytes);
         break;
+      }
       case CadValueType.General:
       case CadValueType.String:
         this.writeLongTextValue(1, 2, value.value as string);
@@ -186,6 +198,9 @@ export abstract class DxfSectionWriterBase {
         break;
     }
 
+    this._writer.write(94, value.units);
+    this._writer.write(300, value.format ?? '');
+    this._writer.write(302, value.formattedValue ?? '');
     this._writer.write(304, DxfFileToken.valueEnd);
   }
 

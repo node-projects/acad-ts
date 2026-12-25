@@ -739,7 +739,10 @@ export abstract class DxfSectionReaderBase {
           value.valueType = this._reader.valueAsInt as CadValueType;
           break;
         case 91:
-          value.setValue(this._reader.valueAsInt);
+          if (value.valueType === CadValueType.Unknown) value.value = this._reader.valueAsInt;
+          else value.setValue(this._reader.valueAsInt);
+          break;
+        case 92:
           break;
         case 93:
           value.flags = this._reader.valueAsInt;
@@ -747,6 +750,15 @@ export abstract class DxfSectionReaderBase {
         case 140:
           value.setValue(this._reader.valueAsDouble);
           break;
+        case 310: {
+          const bytes = this._reader.valueAsBinaryChunk;
+          if (value.valueType === CadValueType.Date && bytes.length === 16) {
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            value.setValue(new Date(view.getInt16(0, true), view.getInt16(2, true) - 1, view.getInt16(6, true),
+              view.getInt16(8, true), view.getInt16(10, true), view.getInt16(12, true), view.getInt16(14, true)));
+          }
+          break;
+        }
         case 330:
           template.valueHandle = this._reader.valueAsHandle;
           break;
