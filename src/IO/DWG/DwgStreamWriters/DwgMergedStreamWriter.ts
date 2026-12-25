@@ -142,6 +142,8 @@ export class DwgMergedStreamWriter implements IDwgStreamWriter {
 			arr[3] = 0b11000010;
 		} else if (value.isByLayer) {
 			arr[3] = 0b11000000;
+		} else if (value.index === 257) {
+			arr[3] = 0xC8;
 		} else {
 			arr[0] = value.index & 0xFF;
 			arr[3] = 0b11000011;

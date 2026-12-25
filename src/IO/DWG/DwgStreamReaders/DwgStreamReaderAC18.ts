@@ -19,6 +19,8 @@ export class DwgStreamReaderAC18 extends DwgStreamReaderAC15 {
 
 		if (rgb === 0xC0000000) {
 			color = Color.byLayer;
+		} else if ((rgb >>> 24) === 0xC8) {
+			color = Color.byEntity;
 		} else if ((rgb & 0b0000_0001_0000_0000_0000_0000_0000_0000) !== 0) {
 			color = new Color(arr[0]);
 		} else {
