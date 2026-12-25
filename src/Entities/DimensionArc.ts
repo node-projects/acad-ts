@@ -21,7 +21,7 @@ export class DimensionArc extends Dimension {
 		const first = Dimension.subtractPoints(this.firstPoint, this.center);
 		const second = Dimension.subtractPoints(this.secondPoint, this.center);
 		const radius = Math.sqrt(first.dot(first));
-		if (first.equals(second)) return 0;
+		if (Dimension.isZeroVector(first) || Dimension.isZeroVector(second) || first.equals(second)) return 0;
 		const angle = Dimension.areParallel(first, second) ? Math.PI : Dimension.angleBetweenVectors(first, second);
 		return radius * angle;
 	}

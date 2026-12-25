@@ -15,7 +15,7 @@ export class DimensionAngular3Pt extends Dimension {
 		const firstVector = Dimension.subtractPoints(this.firstPoint, this.angleVertex);
 		const secondVector = Dimension.subtractPoints(this.secondPoint, this.angleVertex);
 
-		if (firstVector.equals(secondVector)) {
+		if (Dimension.isZeroVector(firstVector) || Dimension.isZeroVector(secondVector) || firstVector.equals(secondVector)) {
 			return 0;
 		}
 

@@ -20,6 +20,7 @@ export class DimensionAngular2Line extends Dimension {
 	get measurement(): number {
 		const firstVector = Dimension.subtractPoints(this.secondPoint, this.firstPoint);
 		const secondVector = Dimension.subtractPoints(this.definitionPoint, this.angleVertex);
+		if (Dimension.isZeroVector(firstVector) || Dimension.isZeroVector(secondVector)) return 0;
 		let angle = Dimension.angleBetweenVectors(firstVector, secondVector);
 
 		const center = this.center;
