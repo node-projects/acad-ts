@@ -606,6 +606,8 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 			descriptor.encrypted = readDsInt();
 			// 0x20  Section Name (64 bytes)
 			descriptor.name = readDsString(64);
+			DwgReader._checkDecompressedSize(descriptor.compressedSize, descriptor.compressedSize);
+			if (descriptor.decompressedSize <= 0 || descriptor.pageCount < 0 || descriptor.pageCount > (decompressedStream.length - dsPos) / 16) throw new Error('Invalid DWG section map.');
 
 			let decompressedSizeCounter = 0;
 			for (let j = 0; j < descriptor.pageCount; ++j) {
@@ -616,6 +618,8 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 				localmap.compressedSize = readDsInt();
 				// Start offset (64-bit)
 				localmap.offset = readDsULong();
+				if (!Number.isSafeInteger(localmap.offset) || localmap.offset > descriptor.compressedSize || localmap.offset < decompressedSizeCounter) throw new Error('Invalid DWG local page offset.');
+				if (localmap.offset - decompressedSizeCounter > 0x10000 * Math.max(1, localmap.compressedSize)) throw new Error('Invalid DWG zero-page gap.');
 
 				while (decompressedSizeCounter < localmap.offset) {
 					const emptyPage = new DwgLocalSectionMap();
