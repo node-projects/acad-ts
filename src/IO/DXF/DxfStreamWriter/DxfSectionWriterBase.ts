@@ -392,6 +392,7 @@ export abstract class DxfSectionWriterBase {
       this._writeTableEntity(entity);
     } else if (entity instanceof Insert) {
       this._writeInsert(entity, map);
+      return;
     } else if (entity instanceof Leader) {
       this._writeLeader(entity, map);
     } else if (entity instanceof Line) {
@@ -414,12 +415,16 @@ export abstract class DxfSectionWriterBase {
       this._writePoint(entity, map);
     } else if (entity instanceof Polyline2D) {
       this._writePolyline(entity, map);
+      return;
     } else if (entity instanceof Polyline3D) {
       this._writePolyline(entity, map);
+      return;
     } else if (entity instanceof PolyfaceMesh) {
       this._writePolyline(entity, map);
+      return;
     } else if (entity instanceof PolygonMesh) {
       this._writePolyline(entity, map);
+      return;
     } else if (entity instanceof Ray) {
       this._writeRay(entity, map);
     } else if (entity instanceof Shape) {
@@ -898,6 +903,7 @@ export abstract class DxfSectionWriterBase {
     this._writer.write(44, insert.columnSpacing, subclass);
     this._writer.write(45, insert.rowSpacing, subclass);
     this._writer.writeVector(210, insert.normal, subclass);
+    this.writeExtendedData(insert.extendedData);
 
     for (const att of insert.attributes) {
       this.writeEntity(att);
@@ -1204,6 +1210,7 @@ export abstract class DxfSectionWriterBase {
       this._writer.write(72, polyline.faces.length);
     }
 
+    this.writeExtendedData(polyline.extendedData);
     for (const vertex of polyline.vertices) {
       if (vertex instanceof Vertex) {
         this._writeVertex(vertex, map);
