@@ -20,6 +20,7 @@ export class DwgDocumentBuilder extends CadDocumentBuilder {
 	override get keepUnknownEntities(): boolean { return this.configuration.keepUnknownEntities; }
 	override get keepUnknownNonGraphicalObjects(): boolean { return this.configuration.keepUnknownNonGraphicalObjects; }
 	override get ignoreProxyGraphics(): boolean { return this.configuration.ignoreProxyGraphics; }
+	override get failsafe(): boolean { return this.configuration.failsafe; }
 
 	constructor(version: ACadVersion, document: CadDocument, configuration: DwgReaderConfiguration) {
 		super(version, document);

@@ -48,6 +48,7 @@ export abstract class CadDocumentBuilder {
 	abstract get keepUnknownEntities(): boolean;
 	abstract get keepUnknownNonGraphicalObjects(): boolean;
 	abstract get ignoreProxyGraphics(): boolean;
+	get failsafe(): boolean { return true; }
 
 	layers: LayersTable = new LayersTable();
 	lineTypesTable: LineTypesTable = new LineTypesTable();

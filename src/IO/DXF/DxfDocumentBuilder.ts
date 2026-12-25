@@ -19,6 +19,7 @@ import { ICadOwnerTemplate } from '../Templates/ICadOwnerTemplate.js';
 
 export class DxfDocumentBuilder extends CadDocumentBuilder {
 	public override get ignoreProxyGraphics(): boolean { return this.configuration.ignoreProxyGraphics; }
+	public override get failsafe(): boolean { return this.configuration.failsafe; }
   public configuration: DxfReaderConfiguration;
 
   public override get keepUnknownEntities(): boolean {

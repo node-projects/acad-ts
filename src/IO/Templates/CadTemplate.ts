@@ -47,7 +47,12 @@ export abstract class CadTemplate<T extends CadObject = CadObject> implements IC
 			this.hasBeenBuilt = true;
 		}
 
-		this._build(builder);
+		try {
+			this._build(builder);
+		} catch (error) {
+			if (!builder.failsafe) throw error;
+			builder.notify(`Failed to build ${this.cadObject.constructor.name} with handle ${this.cadObject.handle}`, NotificationType.Error, error instanceof Error ? error : undefined);
+		}
 
 		if (
 			this.dxfClass != null &&
