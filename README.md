@@ -6,7 +6,7 @@ TypeScript library to read and write AutoCAD DWG and DXF files. Ported from the 
 
 Based on commit: https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a
 
-Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/de3d8aac411caa20ccd9a07d64c0b8ebb36c087a (see [commit-by-commit audit](docs/acadsharp-upstream-sync.md)).
+Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/7a10fa3516e88af79794a40c11a3e02b3eb7f549 (see [commit-by-commit audit](docs/acadsharp-upstream-sync.md)).
 
 ## Features
 
@@ -23,6 +23,7 @@ Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/de3d8aa
 
 |        | DxfReader | DxfWriter | DwgReader | DwgWriter |
 | ------ | :-------: | :-------: | :-------: | :-------: |
+| AC1006 | — | — | :heavy_check_mark: | — |
 | AC1009 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | AC1012 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | AC1014 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
@@ -47,18 +48,20 @@ stored in old drawings still have the usual entity-specific limitations.
 These additions are checked with strict reader tests and an optional independent
 [ODA interoperability check](samples/legacy/README.md).
 
-R11/R12 DWG uses a separate pre-R13 codec for lines, points, circles, arcs,
-text, solids/traces, faces, blocks, attributes, polylines and meshes. It preserves
-layer, simple linetype, text-style and application tables and common header
-settings. Other header bytes are retained when rewriting a loaded document;
-unsupported entity types are reported (or rejected with `failsafe = false`).
-Dimension/view/UCS table customization, extended entity data and overflow
-records are not fully supported. The version table describes file-format
-availability, not complete coverage of every AutoCAD object or property.
+R10 and R11/R12 DWG reading uses the pre-R13 codec for lines, points, circles,
+arcs, text, shapes, solids/traces, faces, blocks, attributes, dimensions, viewports,
+polylines and meshes. It reads legacy table entries and header variables,
+extended entity data, and overflow JUMP records. Upstream R10 and R12 sample
+drawings are included as regression fixtures. R12 writing retains its existing
+entity subset; native DIMENSION and VIEWPORT output remain unsupported.
+Unsupported entity types are reported (or rejected with `failsafe = false`).
+The version table describes file-format availability, not complete coverage of
+every AutoCAD object or property.
 
 Surface serialization preserves parameters, profile data and existing ACIS payloads;
 changing parameters does not regenerate ACIS geometry. Generic, NURB and plane
-surface writing remains unsupported. See the [upstream audit](docs/acadsharp-upstream-sync.md)
+surface DXF output preserves common modeler data and isolines; detailed parameter
+serialization covers extruded, lofted, revolved and swept surfaces. See the [upstream audit](docs/acadsharp-upstream-sync.md)
 for table and surface coverage and validation limits.
 
 ## Installation
