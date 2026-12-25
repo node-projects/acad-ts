@@ -442,36 +442,18 @@ export abstract class DwgStreamReaderBase implements IDwgStreamReader {
 	}
 
 	private _readHandle(length: number): number {
-		const raw = new Uint8Array(length);
-		const arr = new Uint8Array(8);
-
+		if (!Number.isInteger(length) || length < 0 || length > 8) throw new DwgException(`Invalid DWG handle length: ${length}`);
+		let result = 0;
 		for (let i = 0; i < length; i++) {
-			raw[i] = this._stream[this._position++];
-		}
-
-		if (this.bitShift === 0) {
-			for (let i = 0; i < length; ++i) {
-				arr[length - 1 - i] = raw[i];
-			}
-		} else {
-			const shift = 8 - this.bitShift;
-			for (let i = 0; i < length; ++i) {
-				const lastByteValue = (this._lastByte << this.bitShift) & 0xFF;
-				this._lastByte = raw[i];
-				const value = (lastByteValue | (this._lastByte >>> shift)) & 0xFF;
-				arr[length - 1 - i] = value;
+			if (this._position >= this._stream.length) throw new DwgException('Truncated DWG handle.');
+			const read = this._stream[this._position++];
+			if (this.bitShift === 0) result = result * 256 + read;
+			else {
+				result = result * 256 + (((this._lastByte << this.bitShift) | (read >>> (8 - this.bitShift))) & 0xFF);
+				this._lastByte = read;
 			}
 		}
-
-		for (let index = length; index < 8; ++index) {
-			arr[index] = 0;
-		}
-
-		// Read as little-endian uint64 (but we only support up to 53-bit safe range)
-		const view = new DataView(arr.buffer);
-		const lo = view.getUint32(0, true);
-		const hi = view.getUint32(4, true);
-		return lo + hi * 0x100000000;
+		return result;
 	}
 
 	// --- Text ---
