@@ -1439,14 +1439,13 @@ export class DwgObjectWriter extends DwgSectionIO {
 				for (let i = 0; i < 8; i++) chunks.push(bytes[i]);
 			} else if (record instanceof ExtendedDataString) {
 				if (this.r2007Plus) {
-					const len = record.value.length + 1;
+					const len = record.value.length;
 					const buf = new ArrayBuffer(2);
 					new DataView(buf).setUint16(0, len, true);
 					const lenBytes = new Uint8Array(buf);
 					chunks.push(lenBytes[0], lenBytes[1]);
 					const textBytes = this._encodeUtf16LE(record.value);
 					for (let i = 0; i < textBytes.length; i++) chunks.push(textBytes[i]);
-					chunks.push(0, 0);
 				} else {
 					const encodingIndex = CadUtils.getCodeIndex(CadUtils.getCodePage(this._document.header.codePage));
 					const textBytes = this._encodeText(record.value || '');

@@ -99,6 +99,28 @@ describe('DWG object layouts (issue #11)', () => {
     expect(reader.positionInBits()).toBe(writer.positionInBits);
   });
 
+  it.each([ACadVersion.AC1021, ACadVersion.AC1024, ACadVersion.AC1032])('writes Unicode EED without a trailing NUL in %i', version => {
+    const document = new CadDocument();
+    document.header.version = version;
+    const bytes = new Uint8Array(1024);
+    const writer = DwgStreamWriterBase.getStreamWriter(version, bytes, 'windows-1252');
+    const objectWriter = new DwgObjectWriter(bytes, document, 'windows-1252') as unknown as {
+      _writer: IDwgStreamWriter;
+      _writeExtendedDataEntry(app: AppId, data: ExtendedData): void;
+    };
+    objectWriter._writer = writer;
+    const app = new AppId('Test');
+    app.handle = 9;
+    objectWriter._writeExtendedDataEntry(app, new ExtendedData([
+      new ExtendedDataString('DSTYLE'), new ExtendedDataInteger16(42),
+    ]));
+    writer.writeShiftValue();
+    const reader = DwgStreamReaderBase.getStreamHandler(version, bytes);
+    expect(reader.readBitShort()).toBe(18);
+    expect(reader.handleReference()).toBe(9);
+    expect([...reader.readBytes(18)]).toEqual([0, 6, 0, 68, 0, 83, 0, 84, 0, 89, 0, 76, 0, 69, 0, 70, 42, 0]);
+  });
+
   for (const version of [ACadVersion.AC1014, ACadVersion.AC1015, ACadVersion.AC1018]) {
     it(`uses an RC string length and big-endian RS codepage in ${ACadVersion[version]} EED`, () => {
       const document = new CadDocument();
