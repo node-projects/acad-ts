@@ -17,6 +17,7 @@ import { LinearUnitFormat } from '../../../Types/Units/LinearUnitFormat.js';
 import { AngularUnitFormat } from '../../../Types/Units/AngularUnitFormat.js';
 import { UnitsType } from '../../../Types/Units/UnitsType.js';
 import { LineWeightType } from '../../../Types/LineWeightType.js';
+import { CadUtils } from '../../../CadUtils.js';
 import { NotificationType } from '../../NotificationEventHandler.js';
 import { DwgSectionIO } from '../DwgSectionIO.js';
 import { DwgSectionDefinition } from '../FileHeaders/DwgSectionDefinition.js';
@@ -522,7 +523,7 @@ export class DwgHeaderReader extends DwgSectionIO {
 
 		if (this.r2000Plus) {
 			const flags: number = this._reader.readBitLong();
-			this._header.currentEntityLineWeight = (flags & 0x1F) as LineWeightType;
+			this._header.currentEntityLineWeight = CadUtils.toValue(flags & 0x1F);
 			// LWDISPLAY and XEDIT are stored inverted; ENDCAPS/JOINSTYLE are shifted (see DwgHeaderWriter).
 			this._header.endCaps = (flags & 0x60) >> 5;
 			this._header.joinStyle = (flags & 0x180) >> 7;
