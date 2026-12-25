@@ -1399,6 +1399,7 @@ export abstract class DxfSectionWriterBase {
     this._writer.write(110, viewport.ucsOrigin, subclass);
     this._writer.write(111, viewport.ucsXAxis, subclass);
     this._writer.write(112, viewport.ucsYAxis, subclass);
+    this._writer.write(79, viewport.ucsOrthographicType, subclass);
     this._writer.write(281, viewport.renderMode, subclass);
 
     for (const layer of viewport.frozenLayers) {
