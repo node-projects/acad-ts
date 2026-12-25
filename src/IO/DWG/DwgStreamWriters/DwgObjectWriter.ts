@@ -1722,10 +1722,14 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writer.writeByte(att.version);
 		}
 
+		const multiLine = att.attributeType === AttributeType.MultiLine ||
+			att.attributeType === AttributeType.ConstantMultiLine;
+		if (!this.r2018Plus && multiLine) {
+			this.notify(`Multiline attribute ${att.tag} (handle ${att.handle.toString(16).toUpperCase()}) is being written as single-line text. Embedded MTEXT is omitted before R2018.`, NotificationType.Warning);
+		}
 		if (this.r2018Plus) {
 			this._writer.writeByte(att.attributeType);
-			if (att.attributeType === AttributeType.MultiLine ||
-				att.attributeType === AttributeType.ConstantMultiLine) {
+			if (multiLine) {
 				this._writeEntityMode(att.mText);
 				this._writeMText(att.mText);
 				this._writer.writeBitShort(0);
