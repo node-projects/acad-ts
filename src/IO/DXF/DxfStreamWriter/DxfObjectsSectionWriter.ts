@@ -606,7 +606,7 @@ export class DxfObjectsSectionWriter extends DxfSectionWriterBase {
     this._writer.write(90, variables.classVersion, map);
     this._writer.write(70, variables.isDisplayFrameShown ? 1 : 0, map);
     this._writer.write(71, variables.displayQuality, map);
-    this._writer.write(72, variables.displayQuality, map);
+    this._writer.write(72, variables.units, map);
   }
 
 	private _writeWipeoutVariables(variables: WipeoutVariables): void {
