@@ -315,7 +315,7 @@ export class DxfObjectsSectionWriter extends DxfSectionWriterBase {
 
     this._writer.write(146, layout.elevation, map);
 
-    this._writer.write(76, 0, map);
+    this._writer.write(76, layout.ucsOrthographicType, map);
 
     this._writer.writeHandle(330, layout.associatedBlock, map);
   }
