@@ -2004,6 +2004,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 	private _writeLwPolyline(lwPolyline: LwPolyline): void {
 		let nbulges = false;
 		let ndiffwidth = false;
+		const writeIds = this.r2010Plus && lwPolyline.vertices.some(vertex => vertex.id !== 0);
 		for (const item of lwPolyline.vertices) {
 			if (!nbulges && item.bulge !== 0.0) nbulges = true;
 			if (!ndiffwidth && (item.startWidth !== 0.0 || item.endWidth !== 0.0)) ndiffwidth = true;
@@ -2017,6 +2018,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 		if (lwPolyline.thickness !== 0.0) flags |= 2;
 		if (!XYZ.equals(lwPolyline.normal, XYZ.axisZ)) flags |= 1;
 		if (nbulges) flags |= 0x10;
+		if (writeIds) flags |= 0x400;
 		if (ndiffwidth) flags |= 0x20;
 
 		this._writer.writeBitShort(flags);
@@ -2028,6 +2030,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 
 		this._writer.writeBitLong(lwPolyline.vertices.length);
 		if (nbulges) this._writer.writeBitLong(lwPolyline.vertices.length);
+		if (writeIds) this._writer.writeBitLong(lwPolyline.vertices.length);
 		if (ndiffwidth) this._writer.writeBitLong(lwPolyline.vertices.length);
 
 		if (this.r13_14Only) {
@@ -2050,6 +2053,10 @@ export class DwgObjectWriter extends DwgSectionIO {
 			for (const v of lwPolyline.vertices) {
 				this._writer.writeBitDouble(v.bulge);
 			}
+		}
+
+		if (writeIds) {
+			for (const vertex of lwPolyline.vertices) this._writer.writeBitLong(vertex.id);
 		}
 
 		if (ndiffwidth) {

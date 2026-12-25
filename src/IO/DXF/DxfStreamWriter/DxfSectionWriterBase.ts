@@ -960,7 +960,7 @@ export abstract class DxfSectionWriterBase {
       this._writer.write(40, v.startWidth);
       this._writer.write(41, v.endWidth);
       this._writer.write(42, v.bulge);
-      if (v.id !== 0) {
+      if (this.version >= ACadVersion.AC1024 && polyline.vertices.some(vertex => vertex.id !== 0)) {
         this._writer.write(91, v.id);
       }
     }
