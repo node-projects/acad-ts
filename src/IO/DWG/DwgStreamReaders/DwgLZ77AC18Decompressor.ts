@@ -1,5 +1,7 @@
 export class DwgLZ77AC18Decompressor {
 	public static decompress(compressed: Uint8Array, compressedOffset: number, decompressedSize: number): Uint8Array {
+		if (!Number.isSafeInteger(decompressedSize) || decompressedSize < 0 || decompressedSize > 0x7fffffff
+			|| decompressedSize > (compressed.length - compressedOffset) * 0x10000) throw new Error('Invalid AC18 decompression size.');
 		const result = new Uint8Array(decompressedSize);
 		DwgLZ77AC18Decompressor.decompressToDest(compressed, compressedOffset, result);
 		return result;
@@ -10,8 +12,7 @@ export class DwgLZ77AC18Decompressor {
 		let dstPos = 0;
 		let tempBuf = new Uint8Array(128);
 
-		if (srcPos >= src.length) return;
-		let opcode1 = src[srcPos++];
+		let opcode1 = this._byte(src, srcPos++);
 
 		if ((opcode1 & 0xF0) === 0) {
 			const litCount = DwgLZ77AC18Decompressor._literalCount(opcode1, src, { pos: srcPos });
@@ -32,7 +33,7 @@ export class DwgLZ77AC18Decompressor {
 
 			if (opcode1 < 0x10 || opcode1 >= 0x40) {
 				compressedBytes = (opcode1 >> 4) - 1;
-				const opcode2 = src[srcPos++];
+				const opcode2 = this._byte(src, srcPos++);
 				compOffset = ((opcode1 >> 2 & 3) | (opcode2 << 2)) + 1;
 			} else if (opcode1 < 0x20) {
 				const rbResult = DwgLZ77AC18Decompressor._readCompressedBytes(opcode1, 0b0111, src, { pos: srcPos });
@@ -55,6 +56,7 @@ export class DwgLZ77AC18Decompressor {
 
 			// Copy compressed bytes from earlier in dst
 			const position = dstPos;
+			if (compOffset <= 0 || compOffset > dstPos || compressedBytes > dst.length - dstPos) throw new Error('Invalid AC18 back reference.');
 			if (tempBuf.length < compressedBytes) {
 				tempBuf = new Uint8Array(compressedBytes);
 			}
@@ -80,7 +82,7 @@ export class DwgLZ77AC18Decompressor {
 
 			let litCount = opcode1 & 3;
 			if (litCount === 0) {
-				opcode1 = src[srcPos++];
+				opcode1 = this._byte(src, srcPos++);
 				if ((opcode1 & 0b11110000) === 0) {
 					const lcResult = DwgLZ77AC18Decompressor._literalCount(opcode1, src, { pos: srcPos });
 					srcPos = DwgLZ77AC18Decompressor._lastSrcPos;
@@ -100,10 +102,16 @@ export class DwgLZ77AC18Decompressor {
 
 	private static _lastSrcPos: number = 0;
 
+	private static _byte(src: Uint8Array, position: number): number {
+		if (!Number.isSafeInteger(position) || position < 0 || position >= src.length) throw new Error('Unexpected end of AC18 stream.');
+		return src[position];
+	}
+
 	private static _copy(
 		count: number, src: Uint8Array, srcPos: number,
 		dst: Uint8Array, dstPos: number, tempBuf: Uint8Array
 	): { srcPos: number; dstPos: number; tempBuf: Uint8Array; nextByte: number } {
+		if (count < 0 || count > src.length - srcPos || count > dst.length - dstPos) throw new Error('Truncated AC18 literal data.');
 		if (tempBuf.length < count) {
 			tempBuf = new Uint8Array(count);
 		}
@@ -113,7 +121,7 @@ export class DwgLZ77AC18Decompressor {
 		}
 		srcPos += count;
 		dstPos += count;
-		const nextByte = src[srcPos++];
+		const nextByte = this._byte(src, srcPos++);
 		return { srcPos, dstPos, tempBuf, nextByte };
 	}
 
@@ -121,10 +129,10 @@ export class DwgLZ77AC18Decompressor {
 		let lowbits = code & 0b1111;
 		if (lowbits === 0) {
 			let lastByte: number;
-			lastByte = src[ref.pos++];
+			lastByte = this._byte(src, ref.pos++);
 			while (lastByte === 0) {
 				lowbits += 0xFF;
-				lastByte = src[ref.pos++];
+				lastByte = this._byte(src, ref.pos++);
 			}
 			lowbits += 0xF + lastByte;
 		}
@@ -138,10 +146,10 @@ export class DwgLZ77AC18Decompressor {
 		let compressedBytes = opcode1 & validBits;
 		if (compressedBytes === 0) {
 			let lastByte: number;
-			lastByte = compressed[ref.pos++];
+			lastByte = this._byte(compressed, ref.pos++);
 			while (lastByte === 0) {
 				compressedBytes += 0xFF;
-				lastByte = compressed[ref.pos++];
+				lastByte = this._byte(compressed, ref.pos++);
 			}
 			compressedBytes += lastByte + validBits;
 		}
@@ -151,9 +159,9 @@ export class DwgLZ77AC18Decompressor {
 	private static _twoByteOffset(
 		offset: number, addedValue: number, stream: Uint8Array, srcPos: number
 	): { offset: number; firstByte: number; srcPos: number } {
-		const firstByte = stream[srcPos++];
+		const firstByte = this._byte(stream, srcPos++);
 		offset |= firstByte >> 2;
-		offset |= stream[srcPos++] << 6;
+		offset |= this._byte(stream, srcPos++) << 6;
 		offset += addedValue;
 		return { offset, firstByte, srcPos };
 	}

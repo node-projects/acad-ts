@@ -868,6 +868,7 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 		if (!descriptor) return null;
 
 		const totalSize = descriptor.decompressedSize * descriptor.localSections.length;
+		DwgReader._checkDecompressedSize(descriptor.compressedSize, totalSize);
 		const memoryStream = new Uint8Array(totalSize);
 		let msPos = 0;
 
@@ -883,6 +884,8 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 
 				// Decrypt the data section header
 				this._decryptDataSection(section, secreader);
+				DwgReader._checkDecompressedSize(section.compressedSize, section.decompressedSize);
+				if (section.compressedSize > secreader.stream.length - secreader.position) throw new Error('Truncated DWG section page.');
 
 				if (descriptor.isCompressed) {
 					// Decompress to memory stream
