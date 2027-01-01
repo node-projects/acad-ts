@@ -56,4 +56,12 @@ public class CadFidelityTests
 		Assert.Single(copy.Colors).Value = 0.75;
 		Assert.Equal(0.25, source.Colors[0].Value);
 	}
+
+	[Fact]
+	public void JustifiedText()
+	{
+		var text = new TextEntity { HorizontalAlignment = TextHorizontalAlignment.Center, AlignmentPoint = new XYZ(2, 4, 0) };
+		text.ApplyTransform(Transform.CreateTranslation(new XYZ(1, 2, 0)));
+		Assert.Equal(new XYZ(3, 6, 0), text.AlignmentPoint);
+	}
 }

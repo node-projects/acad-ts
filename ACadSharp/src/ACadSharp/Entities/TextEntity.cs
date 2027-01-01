@@ -155,6 +155,10 @@ public class TextEntity : Entity, IText
 		bool mirrText = this.Mirror.HasFlag(TextMirrorFlag.Backward);
 
 		XYZ newInsert = transform.ApplyTransform(this.InsertPoint);
+		if (this.HorizontalAlignment != TextHorizontalAlignment.Left || this.VerticalAlignment != TextVerticalAlignmentType.Baseline)
+		{
+			this.AlignmentPoint = transform.ApplyTransform(this.AlignmentPoint);
+		}
 		XYZ newNormal = this.transformNormal(transform, this.Normal);
 
 		var transformation = this.getWorldMatrix(transform, this.Normal, newNormal, out Matrix3 transOW, out Matrix3 transWO);
