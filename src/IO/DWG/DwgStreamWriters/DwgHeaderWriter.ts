@@ -778,7 +778,7 @@ export class DwgHeaderWriter extends DwgSectionIO {
 			this._writer.writeBitDouble(this._header.northDirection);
 			this._writer.writeBitLong(this._header.timeZone);
 			this._writer.writeByte(this._header.displayLightGlyphs.charCodeAt(0) || 0);
-			this._writer.writeByte(0x30); // '0'
+			this._writer.writeByte(this._header.tileModeLightSync ? 1 : 0);
 			this._writer.writeByte(this._header.dwgUnderlayFramesVisibility.charCodeAt(0) || 0);
 			this._writer.writeByte(this._header.dgnUnderlayFramesVisibility.charCodeAt(0) || 0);
 

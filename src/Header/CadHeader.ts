@@ -399,6 +399,7 @@ export class CadHeader {
 	public get dimensionstyleOverrides(): DimensionStyle { return this._dimensionStyleOverrides; }
 
 	public displayLightGlyphs: string = '';
+	public tileModeLightSync = true;
 	public displayLineWeight: boolean = false;
 	public displaySilhouetteCurves: boolean = false;
 

@@ -593,7 +593,7 @@ export class DwgHeaderReader extends DwgSectionIO {
 			this._header.northDirection = this._reader.readBitDouble();
 			this._header.timeZone = this._reader.readBitLong();
 			this._header.displayLightGlyphs = String.fromCharCode(this._reader.readRawChar());
-			this._reader.readRawChar(); // TILEMODELIGHTSYNCH
+			this._header.tileModeLightSync = this._reader.readRawChar() === 1;
 			this._header.dwgUnderlayFramesVisibility = String.fromCharCode(this._reader.readRawChar());
 			this._header.dgnUnderlayFramesVisibility = String.fromCharCode(this._reader.readRawChar());
 			this._reader.readBit(); // unknown
