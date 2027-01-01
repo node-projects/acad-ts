@@ -401,18 +401,27 @@ public class DwgWriter : CadWriterBase<DwgWriterConfiguration>
 			return;
 
 		MemoryStream stream = new MemoryStream();
-		var writer = DwgStreamWriterBase.GetStreamWriter(this._version, stream, TextEncoding.Windows1252());
+		var encoding = TextEncoding.Windows1252();
+		var writer = DwgStreamWriterBase.GetStreamWriter(this._version, stream, encoding);
+		void writeString(string value)
+		{
+			if (this._version < ACadVersion.AC1021 && !string.IsNullOrEmpty(value))
+			{
+				value = CadTextEncoding.EscapeSummaryText(value, encoding);
+			}
+			writer.WriteTextUnicode(value);
+		}
 
 		CadSummaryInfo info = this._document.SummaryInfo;
 
-		writer.WriteTextUnicode(info.Title);
-		writer.WriteTextUnicode(info.Subject);
-		writer.WriteTextUnicode(info.Author);
-		writer.WriteTextUnicode(info.Keywords);
-		writer.WriteTextUnicode(info.Comments);
-		writer.WriteTextUnicode(info.LastSavedBy);
-		writer.WriteTextUnicode(info.RevisionNumber);
-		writer.WriteTextUnicode(info.HyperlinkBase);
+		writeString(info.Title);
+		writeString(info.Subject);
+		writeString(info.Author);
+		writeString(info.Keywords);
+		writeString(info.Comments);
+		writeString(info.LastSavedBy);
+		writeString(info.RevisionNumber);
+		writeString(info.HyperlinkBase);
 
 		//?	8	Total editing time(ODA writes two zero Int32’s)
 		writer.WriteInt(0);
@@ -425,8 +434,8 @@ public class DwgWriter : CadWriterBase<DwgWriterConfiguration>
 		writer.WriteRawShort((ushort)info.Properties.Count);
 		foreach (KeyValuePair<string, string> property in info.Properties)
 		{
-			writer.WriteTextUnicode(property.Key);
-			writer.WriteTextUnicode(property.Value);
+			writeString(property.Key);
+			writeString(property.Value);
 		}
 
 		writer.WriteInt(0);

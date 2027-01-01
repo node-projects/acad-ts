@@ -117,6 +117,6 @@ internal class DwgSummaryInfoReader : DwgSectionIO
 				.Replace("\0", "");
 		}
 
-		return value;
+		return CadTextEncoding.DecodeUnicodeEscapes(value);
 	}
 }
