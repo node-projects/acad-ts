@@ -64,4 +64,16 @@ public class CadFidelityTests
 		text.ApplyTransform(Transform.CreateTranslation(new XYZ(1, 2, 0)));
 		Assert.Equal(new XYZ(3, 6, 0), text.AlignmentPoint);
 	}
+
+	[Fact]
+	public void EllipseSampling()
+	{
+		var ellipse = new Ellipse { Center = new XYZ(3, 4, 0), MajorAxisEndPoint = new XYZ(6, 0, 0), RadiusRatio = 0.5, Normal = new XYZ(0, 0, 2) };
+		var points = ellipse.PolygonalVertexes(4);
+		Assert.Equal(4, points.Count);
+		Assert.Equal(3, points[1].X, 9);
+		Assert.Equal(7, points[1].Y, 9);
+		Assert.Equal(1, points[3].Y, 9);
+		Assert.Equal(7, ellipse.PolarCoordinateRelativeToCenter(Math.PI / 2).Y, 9);
+	}
 }

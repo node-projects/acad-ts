@@ -192,26 +192,24 @@ public class Ellipse : Entity, ICurve, IOrientable
 	/// <inheritdoc/>
 	public XYZ PolarCoordinateRelativeToCenter(double angle)
 	{
-		return CurveExtensions.PolarCoordinate(
-			angle,
-			this.Center,
-			this.Normal,
-			this.MajorAxisEndPoint,
-			this.RadiusRatio
-			);
+		return this.Center + Math.Cos(angle) * this.MajorAxisEndPoint + Math.Sin(angle) * this.MinorAxisEndPoint;
 	}
 
 	/// <inheritdoc/>
 	public List<XYZ> PolygonalVertexes(int precision)
 	{
-		return CurveExtensions.PolygonalVertexes(
-				precision,
-				this.Center,
-				this.StartParameter,
-				this.EndParameter,
-				this.Normal,
-				this.MajorAxisEndPoint + this.Center,
-				this.RadiusRatio
-				);
+		if (precision < 2) throw new ArgumentOutOfRangeException(nameof(precision));
+
+		double sweep = this.EndParameter - this.StartParameter;
+		if (sweep <= 0) sweep += MathHelper.TwoPI;
+		double step = sweep / (MathHelper.IsEqual(sweep, MathHelper.TwoPI) ? precision : precision - 1);
+		var minor = this.MinorAxisEndPoint;
+		var points = new List<XYZ>(precision);
+		for (int i = 0; i < precision; i++)
+		{
+			double angle = this.StartParameter + step * i;
+			points.Add(this.Center + Math.Cos(angle) * this.MajorAxisEndPoint + Math.Sin(angle) * minor);
+		}
+		return points;
 	}
 }
