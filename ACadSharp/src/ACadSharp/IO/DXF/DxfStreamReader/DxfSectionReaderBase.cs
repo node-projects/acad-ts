@@ -660,7 +660,9 @@ internal abstract class DxfSectionReaderBase
 				if (colorByRgb != null)
 				{
 					int rgb = this._reader.ValueAsInt;
-					colorByRgb.Color = new Color((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+					colorByRgb.Color = (byte)(rgb >> 24) == 0xC1
+						? new Color((short)(rgb & 0xFF))
+						: new Color((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 				}
 				return true;
 			case 470:

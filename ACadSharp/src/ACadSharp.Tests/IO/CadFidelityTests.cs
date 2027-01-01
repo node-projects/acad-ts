@@ -91,11 +91,20 @@ public class CadFidelityTests
 		Assert.Equal(new XY(3, 4), Assert.Single(hatch.SeedPoints));
 	}
 
-	[Fact]
-	public void GradientRgb()
+	[Theory]
+	[InlineData(0x123456)]
+	[InlineData(unchecked((int)0xC2123456))]
+	public void GradientRgb(int rgb)
 	{
-		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046");
+		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "450\n1\n453\n1\n463\n0\n63\n1\n421\n" + rgb);
 		Assert.Equal(new Color(0x12, 0x34, 0x56), Assert.Single(hatch.GradientColor.Colors).Color);
+	}
+
+	[Fact]
+	public void GradientIndex()
+	{
+		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "450\n1\n453\n1\n463\n0\n63\n1\n421\n" + unchecked((int)0xC1000005));
+		Assert.Equal(new Color(5), Assert.Single(hatch.GradientColor.Colors).Color);
 	}
 
 	[Fact]
