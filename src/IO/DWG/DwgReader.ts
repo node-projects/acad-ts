@@ -620,7 +620,11 @@ export class DwgReader extends CadReaderBase<DwgReaderConfiguration> {
 				// Start offset (64-bit)
 				localmap.offset = readDsULong();
 				if (!Number.isSafeInteger(localmap.offset) || localmap.offset > descriptor.compressedSize || localmap.offset < decompressedSizeCounter) throw new Error('Invalid DWG local page offset.');
-				if (localmap.offset - decompressedSizeCounter > 0x10000 * Math.max(1, localmap.compressedSize)) throw new Error('Invalid DWG zero-page gap.');
+				if (decompressedSizeCounter < localmap.offset) {
+					// Validate the cumulative end position before allocating implicit zero pages.
+					const gapEnd = Math.ceil(localmap.offset / descriptor.decompressedSize) * descriptor.decompressedSize;
+					DwgReader._checkDecompressedSize(localmap.compressedSize, gapEnd);
+				}
 
 				while (decompressedSizeCounter < localmap.offset) {
 					const emptyPage = new DwgLocalSectionMap();
