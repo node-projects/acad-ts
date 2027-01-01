@@ -4,6 +4,7 @@
 [![Publishing](https://github.com/node-projects/acad-ts/actions/workflows/release.yml/badge.svg)](https://github.com/node-projects/acad-ts/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/node-projects/acad-ts)](https://github.com/node-projects/acad-ts/releases/latest)
 [![MIT license](https://img.shields.io/github/license/node-projects/acad-ts)](https://github.com/node-projects/acad-ts/blob/master/LICENSE)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/jogibear9988)
 
 Read, edit and write AutoCAD DWG and DXF files in TypeScript or .NET. Starting with
 4.0.0, each [GitHub release](https://github.com/node-projects/acad-ts/releases)
@@ -297,6 +298,12 @@ GitHub environment. The NuGet package owner and workflow login are both
 
 The npm [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
 `@node-projects/acad-ts` uses the same repository and workflow with no environment.
+
+## Support development
+
+You can support development of acad-ts and DotNetProjects.ACadSharp through
+[GitHub Sponsors](https://github.com/sponsors/jogibear9988) or
+[Patreon](https://www.patreon.com/jogibear9988).
 
 ## License
 
