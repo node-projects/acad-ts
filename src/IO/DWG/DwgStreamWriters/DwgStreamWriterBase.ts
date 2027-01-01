@@ -373,7 +373,7 @@ export abstract class DwgStreamWriterBase implements IDwgStreamWriter {
 
 	writeTimeSpan(value: number): void {
 		const days = Math.floor(value / 86400000);
-		const ms = ((value % 1000) + 1000) % 1000;
+		const ms = Math.trunc(value - days * 86400000);
 		this.writeBitLong(days);
 		this.writeBitLong(ms);
 	}

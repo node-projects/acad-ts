@@ -607,9 +607,10 @@ export abstract class DwgStreamReaderBase implements IDwgStreamReader {
 	}
 
 	public readTimeSpan(): number {
-		const hours = this.readBitLong();
+		const days = this.readBitLong();
 		const milliseconds = this.readBitLong();
-		return hours * 3600000 + milliseconds;
+		const total = days * 86400000 + milliseconds;
+		return days < 0 || milliseconds < 0 || total > 922337203685477 ? 0 : total;
 	}
 
 	// --- Stream pointer control ---
