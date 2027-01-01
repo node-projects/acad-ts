@@ -343,6 +343,11 @@ internal abstract partial class DxfSectionWriterBase
 			this.Holder.Objects.Enqueue(image.DefinitionReactor);
 		}
 
+		if (this.Version >= ACadVersion.AC1024)
+		{
+			this._writer.Write(290, image.ClipMode == ClipMode.Inside, map);
+		}
+
 		this._writer.Write(71, (short)image.ClipType, map);
 		if (image.ClipType == ClipType.Polygonal)
 		{

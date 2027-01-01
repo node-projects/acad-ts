@@ -185,4 +185,19 @@ public class CadFidelityTests
 		Assert.Equal("CABLE", layer.Name);
 		Assert.Same(layer, doc.Layers["cable"]);
 	}
+
+	[Fact]
+	public void ImageClipMode()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		var image = new RasterImage(new ImageDefinition("photo") { FileName = "photo.png" }) { ClipMode = ClipMode.Inside };
+		image.Size = new XY(10, 10);
+		image.ClipBoundaryVertices.Add(XY.Zero);
+		image.ClipBoundaryVertices.Add(image.Size);
+		doc.Entities.Add(image);
+		using var stream = new MemoryStream();
+		DxfWriter.Write(stream, doc, false);
+		using var input = new MemoryStream(stream.ToArray());
+		Assert.Equal(ClipMode.Inside, DxfReader.Read(input).Entities.OfType<RasterImage>().Single().ClipMode);
+	}
 }
