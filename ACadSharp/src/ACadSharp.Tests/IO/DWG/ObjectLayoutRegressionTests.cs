@@ -109,6 +109,18 @@ public class ObjectLayoutRegressionTests
 	}
 
 	[Fact]
+	public void MTextFillWithoutExplicitColorUsesByBlock()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		var text = new MText { Value = "fill", BackgroundFillFlags = BackgroundFillFlags.UseBackgroundFillColor };
+		doc.Entities.Add(text);
+		var restored = DwgRoundtrip.Roundtrip(doc).GetCadObject<MText>(text.Handle);
+		Assert.Equal(text.Value, restored.Value);
+		Assert.Equal(text.BackgroundFillFlags, restored.BackgroundFillFlags);
+		Assert.True(restored.BackgroundColor.IsByBlock);
+	}
+
+	[Fact]
 	public void TextFrameWithoutFillKeepsR2018ColumnsAligned()
 	{
 		var document = new CadDocument();
