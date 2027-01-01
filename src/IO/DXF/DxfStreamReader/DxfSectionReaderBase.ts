@@ -1103,8 +1103,10 @@ export abstract class DxfSectionReaderBase {
       case 421: {
         const colorByRgb = hatch.gradientColor.colors[hatch.gradientColor.colors.length - 1];
         const trueColor = this._reader.valueAsInt;
-        if (colorByRgb && trueColor >= 0) {
-          colorByRgb.color = Color.fromTrueColor(trueColor);
+        if (colorByRgb) {
+          colorByRgb.color = (trueColor >>> 24) === 0xC1
+            ? new Color(trueColor & 0xFF)
+            : Color.fromTrueColor(trueColor & 0xFFFFFF);
         }
         return true;
       }

@@ -77,9 +77,14 @@ it('keeps the elevation point out of hatch seeds', () => {
   expect(hatch.seedPoints).toEqual([new XY(3, 4)]);
 });
 
-it('prefers gradient true color over the indexed fallback', () => {
-  const hatch = readEntity('HATCH', 'AcDbHatch', '450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046') as Hatch;
+it.each([0x123456, 0xC2123456 | 0])('prefers gradient RGB %i over the indexed fallback', rgb => {
+  const hatch = readEntity('HATCH', 'AcDbHatch', '450\n1\n453\n1\n463\n0\n63\n1\n421\n' + rgb) as Hatch;
   expect(hatch.gradientColor.colors[0].color).toEqual(new Color(0x12, 0x34, 0x56));
+});
+
+it('reads a packed gradient color index', () => {
+  const hatch = readEntity('HATCH', 'AcDbHatch', '450\n1\n453\n1\n463\n0\n63\n1\n421\n' + (0xC1000005 | 0)) as Hatch;
+  expect(hatch.gradientColor.colors[0].color).toEqual(new Color(5));
 });
 
 it('recognizes PDFREFERENCE underlays', () => {
