@@ -131,4 +131,16 @@ public class CadFidelityTests
 		Assert.Equal(250, restored.CircleZoomPercent);
 		Assert.Equal(RenderMode.Wireframe, restored.RenderMode);
 	}
+
+	[Fact]
+	public void DefaultDictionary()
+	{
+		string dxf = "0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\nA\n100\nAcDbDictionary\n3\nParent\n350\nB\n" +
+			"0\nACDBDICTIONARYWDFLT\n5\nB\n330\nA\n100\nAcDbDictionary\n3\nChild\n350\nC\n100\nAcDbDictionaryWithDefault\n340\nC\n" +
+			"0\nXRECORD\n5\nC\n330\nB\n100\nAcDbXrecord\n280\n1\n1\ntest\n0\nENDSEC\n0\nEOF\n";
+		using var stream = new MemoryStream(Encoding.ASCII.GetBytes(dxf));
+		var dict = DxfReader.Read(stream).GetCadObject<CadDictionaryWithDefault>(0xB);
+		Assert.NotNull(dict.DefaultEntry);
+		Assert.Same(dict.DefaultEntry, dict.GetEntry<XRecord>("Child"));
+	}
 }
