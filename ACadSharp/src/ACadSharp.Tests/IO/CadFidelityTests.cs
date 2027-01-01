@@ -82,4 +82,12 @@ public class CadFidelityTests
 	{
 		Assert.Equal(HatchStyleType.Outer, ReadEntity<Hatch>("HATCH", "AcDbHatch", "75\n1").Style);
 	}
+
+	[Fact]
+	public void HatchSeeds()
+	{
+		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "10\n0\n20\n0\n30\n7\n98\n1\n10\n3\n20\n4");
+		Assert.Equal(7, hatch.Elevation);
+		Assert.Equal(new XY(3, 4), Assert.Single(hatch.SeedPoints));
+	}
 }

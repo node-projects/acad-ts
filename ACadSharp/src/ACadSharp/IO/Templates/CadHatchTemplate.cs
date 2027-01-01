@@ -5,6 +5,8 @@ namespace ACadSharp.IO.Templates
 {
 	internal partial class CadHatchTemplate : CadEntityTemplate<Hatch>
 	{
+		public int SeedPointCount { get; set; }
+
 		public string HatchPatternName { get; set; }
 
 		public List<CadBoundaryPathTemplate> PathTemplates = new List<CadBoundaryPathTemplate>();

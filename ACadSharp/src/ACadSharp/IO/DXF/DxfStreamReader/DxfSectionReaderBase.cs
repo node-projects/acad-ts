@@ -586,11 +586,13 @@ internal abstract class DxfSectionReaderBase
 				hatch.Pattern.Name = this._reader.ValueAsString;
 				return true;
 			case 10:
+				if (hatch.SeedPoints.Count >= tmp.SeedPointCount) return true;
 				seedPoint.X = this._reader.ValueAsDouble;
 				hatch.SeedPoints.Add(seedPoint);
 				return true;
 			case 20:
-				seedPoint = hatch.SeedPoints.LastOrDefault();
+				if (hatch.SeedPoints.Count == 0) return true;
+				seedPoint = hatch.SeedPoints.Last();
 				seedPoint.Y = this._reader.ValueAsDouble;
 				hatch.SeedPoints[hatch.SeedPoints.Count - 1] = seedPoint;
 				return true;
@@ -616,8 +618,8 @@ internal abstract class DxfSectionReaderBase
 				this.readLoops(tmp, this._reader.ValueAsInt);
 				this.lockPointer = true;
 				return true;
-			//Number of seed points
 			case 98:
+				tmp.SeedPointCount = this._reader.ValueAsInt;
 				return true;
 			case 450:
 				hatch.GradientColor.Enabled = this._reader.ValueAsBool;
