@@ -94,12 +94,12 @@ rerun only the failed jobs. Draft releases do not trigger publication.
 Stable versions use npm's `latest` tag. Use a suffix such as `v3.9.0-beta.1` for
 prereleases so NuGet treats the package as a preview and npm uses `next`.
 
-Both registries use GitHub Actions OIDC. Configure a NuGet
+Both registries use GitHub Actions OIDC. The NuGet
 [trusted publishing policy](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
-under DotNetProjects for `node-projects/acad-ts`, workflow `release.yml`, with
-no environment. Allow new packages and versions for `DotNetProjects.ACadSharp`.
-The workflow uses the policy creator's NuGet profile `jogibear9988` for login.
-No long-lived API key is required.
+`ACadSharp` allows `node-projects/acad-ts` to publish the first and subsequent
+versions of `DotNetProjects.ACadSharp` only. It trusts `release.yml` with no
+GitHub environment. The NuGet package owner and workflow login are both
+`jogibear9988`. No long-lived API key is required.
 
 Before the first release, configure an npm
 [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
