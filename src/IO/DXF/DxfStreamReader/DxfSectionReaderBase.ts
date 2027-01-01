@@ -1053,6 +1053,7 @@ export abstract class DxfSectionReaderBase {
       case 90:
         return true;
       case 75:
+        hatch.style = this._reader.valueAsInt;
         return true;
       case 78:
         this._readPattern(hatch.pattern, this._reader.valueAsInt);

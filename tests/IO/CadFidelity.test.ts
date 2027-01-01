@@ -66,3 +66,7 @@ it('samples a full ellipse without repeating its first vertex', () => {
   expect(points[3].y).toBeCloseTo(1, 9);
   expect(ellipse.polarCoordinateRelativeToCenter(Math.PI / 2).y).toBeCloseTo(7, 9);
 });
+
+it('reads DXF hatch island style', () => {
+  expect((readEntity('HATCH', 'AcDbHatch', '75\n1') as Hatch).style).toBe(HatchStyleType.Outer);
+});
