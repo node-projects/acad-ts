@@ -155,6 +155,7 @@ interface DefinedGroupsResult {
 }
 
 export abstract class DxfSectionReaderBase {
+  private readonly satChunks = new WeakMap<ModelerGeometry, { groupOne: boolean; text: string }[]>();
 
   protected readonly _reader: IDxfStreamReader;
   protected readonly _builder: DxfDocumentBuilder;
@@ -432,7 +433,30 @@ export abstract class DxfSectionReaderBase {
       }
     }
 
+    if (template.cadObject instanceof ModelerGeometry) this.finishSat(template.cadObject);
     return template;
+  }
+
+  private finishSat(geometry: ModelerGeometry): void {
+    const chunks = this.satChunks.get(geometry);
+    if (!chunks) return;
+    this.satChunks.delete(geometry);
+    // ODA ends a line with group 1 after full group 3 chunks. AutoCAD
+    // starts it with group 1, so a short or final group 3 is a suffix.
+    const firstThree = chunks.findIndex(c => !c.groupOne);
+    const suffix = firstThree > 0 && (chunks[firstThree - 1].text.length >= 250 ||
+      !chunks[chunks.length - 1].groupOne || chunks.some(c => !c.groupOne && c.text.length < 250));
+    const lines: string[] = [];
+    for (const chunk of chunks) {
+      if (suffix && chunk.groupOne && lines.length) lines.push('\n');
+      lines.push(chunk.text);
+      if (!suffix && chunk.groupOne) lines.push('\n');
+    }
+    if (suffix) lines.push('\n');
+    geometry.proprietaryData = lines.join('');
+    const raw = geometry.proprietaryData.replace(/\n$/, '');
+    geometry.acisTextEncoded = AcisTextCodec.isEncoded(raw);
+    geometry.acisData = new TextEncoder().encode(geometry.acisTextEncoded ? AcisTextCodec.decode(raw) : raw);
   }
 
   protected readCommonEntityCodes(template: CadEntityTemplate, isExtendedData: { value: boolean }, map?: DxfMap): void {
@@ -1733,20 +1757,11 @@ export abstract class DxfSectionReaderBase {
     const geometry = template.cadObject as ModelerGeometry;
 
     switch (this._reader.code as number) {
-      case 1: {
-        const raw = this._reader.valueAsString;
-        geometry.proprietaryData += `${raw}\n`;
-        geometry.acisTextEncoded ??= AcisTextCodec.isEncoded(raw);
-        const decoded = geometry.acisTextEncoded ? AcisTextCodec.decode(raw) as string : raw;
-        const existing = geometry.getAcisText();
-        geometry.acisData = new TextEncoder().encode(existing ? `${existing}\n${decoded}` : decoded);
-        return true;
-      }
+      case 1:
       case 3: {
-        const raw = this._reader.valueAsString;
-        geometry.proprietaryData += raw;
-        const decoded = geometry.acisTextEncoded ? AcisTextCodec.decode(raw) as string : raw;
-        geometry.acisData = new TextEncoder().encode(`${geometry.getAcisText() ?? ''}${decoded}`);
+        const chunks = this.satChunks.get(geometry) ?? [];
+        chunks.push({ groupOne: this._reader.code === 1, text: this._reader.valueAsString });
+        this.satChunks.set(geometry, chunks);
         return true;
       }
       case 2:
