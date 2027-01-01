@@ -112,4 +112,23 @@ public class CadFidelityTests
 		Assert.Equal(new[] { new XY(1, 2), new XY(6, 7) }, pdf.ClipBoundaryVertices);
 		Assert.Equal(65, pdf.Contrast);
 	}
+
+	[Fact]
+	public void VportDisplay()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		var view = doc.VPorts.First();
+		view.SnapRotation = 0.25;
+		view.TwistAngle = 0.75;
+		view.CircleZoomPercent = 250;
+		view.RenderMode = RenderMode.Wireframe;
+		using var stream = new MemoryStream();
+		DxfWriter.Write(stream, doc);
+		using var input = new MemoryStream(stream.ToArray());
+		var restored = DxfReader.Read(input).VPorts.First();
+		Assert.Equal(0.25, restored.SnapRotation, 9);
+		Assert.Equal(0.75, restored.TwistAngle, 9);
+		Assert.Equal(250, restored.CircleZoomPercent);
+		Assert.Equal(RenderMode.Wireframe, restored.RenderMode);
+	}
 }

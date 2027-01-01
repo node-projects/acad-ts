@@ -381,6 +381,11 @@ internal class DxfTablesSectionWriter : DxfSectionWriterBase
 
 		this._writer.Write(40, vport.ViewHeight);
 		this._writer.Write(41, vport.AspectRatio);
+		this._writer.Write(50, vport.SnapRotation, map);
+		this._writer.Write(51, vport.TwistAngle, map);
+		this._writer.Write(72, vport.CircleZoomPercent);
+		if (this.Version >= ACadVersion.AC1015)
+			this._writer.Write(281, (byte)vport.RenderMode);
 
 		this._writer.Write(75, vport.SnapOn ? (short)1 : (short)0);
 		this._writer.Write(76, vport.ShowGrid ? (short)1 : (short)0);
