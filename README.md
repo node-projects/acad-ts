@@ -1,16 +1,39 @@
-ï»¿# acad-ts and DotNetProjects.ACadSharp
+# acad-ts and DotNetProjects.ACadSharp
 
-![License](https://img.shields.io/github/license/node-projects/acad-ts)
+[![CI](https://github.com/node-projects/acad-ts/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/node-projects/acad-ts/actions/workflows/ci.yml)
+[![Publishing](https://github.com/node-projects/acad-ts/actions/workflows/release.yml/badge.svg)](https://github.com/node-projects/acad-ts/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/node-projects/acad-ts)](https://github.com/node-projects/acad-ts/releases/latest)
+[![MIT license](https://img.shields.io/github/license/node-projects/acad-ts)](https://github.com/node-projects/acad-ts/blob/master/LICENSE)
 
-This repository contains two libraries for reading and writing AutoCAD DWG and DXF files.
-The TypeScript port lives in [src](src). Our [.NET fork](ACadSharp) preserves the
-history and MIT license of [ACadSharp](https://github.com/DomCR/ACadSharp) and
-includes the acad-ts backports from [PR #1316](https://github.com/DomCR/ACadSharp/pull/1316).
-We [sync the C# fork first](memory/README.md), then port applicable fixes to TypeScript.
+Read, edit and write AutoCAD DWG and DXF files in TypeScript or .NET. Starting with
+4.0.0, each [GitHub release](https://github.com/node-projects/acad-ts/releases)
+ships both libraries at the same version.
 
-Based on commit: https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a
+## Installation
 
-Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2 (see [commit-by-commit audit](docs/acadsharp-upstream-sync.md)).
+### TypeScript
+
+[![npm version](https://img.shields.io/npm/v/@node-projects/acad-ts?logo=npm)](https://www.npmjs.com/package/@node-projects/acad-ts)
+[![npm downloads per month](https://img.shields.io/npm/dm/@node-projects/acad-ts)](https://www.npmjs.com/package/@node-projects/acad-ts)
+
+```bash
+npm install @node-projects/acad-ts
+```
+
+See the [TypeScript examples](#usage) and [API documentation](#documentation).
+
+### .NET
+
+[![NuGet version](https://img.shields.io/nuget/v/DotNetProjects.ACadSharp?logo=nuget)](https://www.nuget.org/packages/DotNetProjects.ACadSharp)
+[![NuGet total downloads](https://img.shields.io/nuget/dt/DotNetProjects.ACadSharp)](https://www.nuget.org/packages/DotNetProjects.ACadSharp)
+
+```bash
+dotnet add package DotNetProjects.ACadSharp
+```
+
+When migrating from the original package, replace its package reference and
+keep the `ACadSharp` namespaces. See the [C# examples](ACadSharp/src/ACadSharp.Examples)
+and [.NET build instructions](ACadSharp/README.md#building).
 
 ## TypeScript features
 
@@ -27,7 +50,7 @@ Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/695516a
 
 |        | DxfReader | DxfWriter | DwgReader | DwgWriter |
 | ------ | :-------: | :-------: | :-------: | :-------: |
-| AC1006 | â€” | â€” | :heavy_check_mark: | â€” |
+| AC1006 | — | — | :heavy_check_mark: | — |
 | AC1009 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | AC1012 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | AC1014 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
@@ -39,7 +62,7 @@ Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/695516a
 | AC1032 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 
 R2007 (AC1021) DWG writing uses its native page container, CRC64 checksums and
-Reedâ€“Solomon protection. Eligible data pages use LZ77 compression with raw-page
+Reed–Solomon protection. Eligible data pages use LZ77 compression with raw-page
 fallback. See [DWG interoperability validation](docs/dwg-interoperability.md).
 
 R11/R12 (AC1009) DXF writing supports ASCII and binary output, including legacy
@@ -68,52 +91,9 @@ surface DXF output preserves common modeler data and isolines; detailed paramete
 serialization covers extruded, lofted, revolved and swept surfaces. See the [upstream audit](docs/acadsharp-upstream-sync.md)
 for table and surface coverage and validation limits.
 
-## Installation
+CAD SVG previews render solid hatches directly, without viewport-sized paint patterns. Pattern IDs are unique within each output, and text emits valid font-family, font-size, and weight attributes, including common Windows symbol-font filenames. DWG AC18+ writers serialize true-color channels in BGR byte order, and DXF readers decode standard `\U+XXXX` Unicode escapes.
 
-```bash
-npm install @node-projects/acad-ts
-```
-
-For .NET, keep the `ACadSharp` namespaces and replace any reference to the original package.
-
-```bash
-dotnet add package DotNetProjects.ACadSharp
-```
-
-To build from source, follow the [.NET build instructions](ACadSharp/README.md#building).
-Only the .NET build requires the CSUtilities submodule.
-
-## Publishing a release
-
-Publish a GitHub release with a new SemVer tag such as `v3.9.0` or `3.9.0` without
-build metadata. The [workflow](.github/workflows/release.yml) tests and packages
-both libraries at that version, attaches the `.tgz` and `.nupkg` to the release,
-then publishes them to npm and NuGet.org in independent jobs. If one upload fails,
-rerun only the failed jobs. Draft releases do not trigger publication.
-
-Stable versions use npm's `latest` tag. Use a suffix such as `v3.9.0-beta.1` for
-prereleases so NuGet treats the package as a preview and npm uses `next`.
-
-Both registries use GitHub Actions OIDC. The NuGet
-[trusted publishing policy](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
-`ACadSharp` allows `node-projects/acad-ts` to publish the first and subsequent
-versions of `DotNetProjects.ACadSharp` only. It trusts `release.yml` with no
-GitHub environment. The NuGet package owner and workflow login are both
-`jogibear9988`. No long-lived API key is required.
-
-Before the first release, configure an npm
-[trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
-`@node-projects/acad-ts` in its npm package settings: choose GitHub Actions,
-owner `node-projects`, repository `acad-ts`, and workflow filename `release.yml`.
-Leave the environment name empty and allow publishing. No npm token secret is
-needed. If the package does not exist on npm yet, publish it once manually before
-configuring its trusted publisher.
-
-Alternatively, a maintainer with npm write access can configure it using the CLI:
-
-```bash
-npm trust github @node-projects/acad-ts --file release.yml --repository node-projects/acad-ts --allow-publish --yes
-```
+Repeated explicit-color solid blocks share SVG definitions and use references, with insertion scale, rotation and base point retained. Their bounds are measured once per preview.
 
 ## Metadata-backed DXF mapping
 
@@ -283,10 +263,37 @@ See the [docs](./docs/) folder for detailed documentation on specific topics:
 - [Reading files](./docs/CadReaderDocs.md) - Reader configuration and usage
 - [Writing files](./docs/CadWriterDocs.md) - Writer configuration and usage
 
+## Upstream synchronization
+
+Our [.NET fork](ACadSharp) preserves the history of [ACadSharp](https://github.com/DomCR/ACadSharp)
+and includes the acad-ts backports from [PR #1316](https://github.com/DomCR/ACadSharp/pull/1316).
+We [sync the C# fork first](memory/README.md), then port applicable fixes to TypeScript.
+
+- Original port baseline [30109949](https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a)
+- Last compared upstream commit [695516a7](https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2)
+- [Commit-by-commit audit](docs/acadsharp-upstream-sync.md)
+
+## Publishing a release
+
+Publish a GitHub release with a new SemVer tag such as `v4.1.0` or `4.1.0` without
+build metadata. The [workflow](.github/workflows/release.yml) tests and packages
+both libraries at that version, attaches the `.tgz` and `.nupkg` to the release,
+then publishes them to npm and NuGet.org in independent jobs. If one upload fails,
+rerun only the failed jobs. Draft releases do not trigger publication.
+
+Stable versions use npm's `latest` tag. Use a suffix such as `v4.1.0-beta.1` for
+prereleases so NuGet treats the package as a preview and npm uses `next`.
+
+Both registries use GitHub Actions OIDC. The NuGet
+[trusted publishing policy](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+`ACadSharp` allows `node-projects/acad-ts` to publish the first and subsequent
+versions of `DotNetProjects.ACadSharp` only. It trusts `release.yml` with no
+GitHub environment. The NuGet package owner and workflow login are both
+`jogibear9988`. No long-lived API key is required.
+
+The npm [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
+`@node-projects/acad-ts` uses the same repository and workflow with no environment.
+
 ## License
 
-[MIT](LICENSE)
-
-CAD SVG previews render solid hatches directly, without viewport-sized paint patterns. Pattern IDs are unique within each output, and text emits valid font-family, font-size, and weight attributes, including common Windows symbol-font filenames. DWG AC18+ writers serialize true-color channels in BGR byte order, and DXF readers decode standard `\U+XXXX` Unicode escapes.
-
-Repeated explicit-color solid blocks share SVG definitions and use references, with insertion scale, rotation and base point retained. Their bounds are measured once per preview.
+Both [acad-ts](LICENSE) and [ACadSharp](ACadSharp/LICENSE) use the MIT license.
