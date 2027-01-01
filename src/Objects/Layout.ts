@@ -65,8 +65,8 @@ export class Layout extends PlotSettings {
 	ucs: UCS | null = null;
 	ucsOrthographicType: number = 0;
 
-	get viewports(): Viewport[] | null {
-		return this.associatedBlock?.viewports ?? null;
+	get viewports(): Viewport[] {
+		return this.associatedBlock?.viewports ?? [];
 	}
 
 	get paperViewport(): Viewport | null {
