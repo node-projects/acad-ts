@@ -174,4 +174,15 @@ public class CadFidelityTests
 			Assert.Equal(first, bits.LastIndexOf(pattern, StringComparison.Ordinal));
 		}
 	}
+
+	[Fact]
+	public void LayerNameCase()
+	{
+		var doc = new CadDocument();
+		var layer = new ACadSharp.Tables.Layer("Cable");
+		doc.Layers.Add(layer);
+		layer.Name = "CABLE";
+		Assert.Equal("CABLE", layer.Name);
+		Assert.Same(layer, doc.Layers["cable"]);
+	}
 }

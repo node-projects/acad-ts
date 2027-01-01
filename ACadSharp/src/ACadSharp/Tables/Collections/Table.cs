@@ -260,6 +260,11 @@ public abstract class Table<T> : CadObject, ITable, ICadCollection<T>, IObservab
 			throw new ArgumentException($"The name {e.OldName} belongs to a default entry.");
 		}
 
+		if (this.entries.Comparer.Equals(e.OldName, e.NewName))
+		{
+			return;
+		}
+
 		var entry = this.entries[e.OldName];
 		this.entries.Add(e.NewName, entry);
 		this.entries.Remove(e.OldName);
