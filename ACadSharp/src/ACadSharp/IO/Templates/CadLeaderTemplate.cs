@@ -17,6 +17,8 @@ namespace ACadSharp.IO.Templates
 
 		public ulong AnnotationHandle { get; set; }
 
+		public bool UseAnnotationExtents { get; set; }
+
 		protected override void build(CadDocumentBuilder builder)
 		{
 			base.build(builder);
@@ -31,6 +33,11 @@ namespace ACadSharp.IO.Templates
 			if (builder.TryGetCadObject(this.AnnotationHandle, out Entity annotation))
 			{
 				leader.AssociatedAnnotation = annotation;
+				if (this.UseAnnotationExtents && annotation is MText text)
+				{
+					leader.TextHeight = text.VerticalHeight;
+					leader.TextWidth = text.HorizontalWidth;
+				}
 			}
 		}
 	}

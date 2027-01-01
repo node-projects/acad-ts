@@ -2900,11 +2900,15 @@ namespace ACadSharp.IO.DWG
 			//Common:
 			if (this._version <= ACadVersion.AC1021)
 			{
-				//For higher versions this values are wrong and it works best if they are not read
 				//Box height BD 40 MTEXT extents height. (A text box is slightly taller, probably by some DIMvar amount.)
 				leader.TextHeight = this._objectReader.ReadBitDouble();
 				//Box width BD 41 MTEXT extents width. (A text box is slightly wider, probably by some DIMvar amount.)
 				leader.TextWidth = this._objectReader.ReadBitDouble();
+			}
+			else
+			{
+				// R2010+ omits the box. Resolve it from the linked MTEXT during build.
+				template.UseAnnotationExtents = true;
 			}
 
 			//Hooklineonxdir B hook line is on x direction if 1
