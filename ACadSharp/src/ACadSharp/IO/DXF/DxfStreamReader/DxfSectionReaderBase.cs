@@ -603,8 +603,8 @@ internal abstract class DxfSectionReaderBase
 			//TODO: Check hatch undocumented codes
 			case 90:
 				return true;
-			//Information about the hatch pattern
 			case 75:
+				hatch.Style = (HatchStyleType)this._reader.ValueAsInt;
 				return true;
 			//Number of pattern definition lines
 			case 78:

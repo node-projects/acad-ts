@@ -76,4 +76,10 @@ public class CadFidelityTests
 		Assert.Equal(1, points[3].Y, 9);
 		Assert.Equal(7, ellipse.PolarCoordinateRelativeToCenter(Math.PI / 2).Y, 9);
 	}
+
+	[Fact]
+	public void HatchStyle()
+	{
+		Assert.Equal(HatchStyleType.Outer, ReadEntity<Hatch>("HATCH", "AcDbHatch", "75\n1").Style);
+	}
 }
