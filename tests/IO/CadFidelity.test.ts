@@ -109,3 +109,12 @@ it('preserves active VPORT display settings in DXF', () => {
   expect(restored.circleZoomPercent).toBe(250);
   expect(restored.renderMode).toBe(RenderMode.Wireframe);
 });
+
+it('resolves both named and default dictionary entries', () => {
+  const dxf = '0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\nA\n100\nAcDbDictionary\n3\nParent\n350\nB\n' +
+    '0\nACDBDICTIONARYWDFLT\n5\nB\n330\nA\n100\nAcDbDictionary\n3\nChild\n350\nC\n100\nAcDbDictionaryWithDefault\n340\nC\n' +
+    '0\nXRECORD\n5\nC\n330\nB\n100\nAcDbXrecord\n280\n1\n1\ntest\n0\nENDSEC\n0\nEOF\n';
+  const dict = DxfReader.readFromStream(new TextEncoder().encode(dxf)).getCadObject(0xb) as CadDictionaryWithDefault;
+  expect(dict.defaultEntry?.handle).toBe(0xc);
+  expect(dict.getEntry('Child')).toBe(dict.defaultEntry);
+});
