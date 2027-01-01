@@ -81,3 +81,9 @@ it('prefers gradient true color over the indexed fallback', () => {
   const hatch = readEntity('HATCH', 'AcDbHatch', '450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046') as Hatch;
   expect(hatch.gradientColor.colors[0].color).toEqual(new Color(0x12, 0x34, 0x56));
 });
+
+it('recognizes PDFREFERENCE underlays', () => {
+  const pdf = readEntity('PDFREFERENCE', 'AcDbUnderlayReference', '10\n4\n20\n5\n30\n0') as PdfUnderlay;
+  expect(pdf).toBeInstanceOf(PdfUnderlay);
+  expect(pdf.insertPoint).toEqual(new XYZ(4, 5, 0));
+});
