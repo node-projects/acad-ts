@@ -1099,6 +1099,16 @@ internal partial class DwgObjectReader : DwgSectionIO
 		//Number of rows BL 91
 		var nrows = this._mergedReaders.ReadBitLong();
 
+		// Down-saved tables may have an INSERT prefix without a usable cell grid.
+		// Each width/height needs at least two bits and each cell at least 18.
+		long remaining = this._objectInitialPos + 8L * this._size - this._objectReader.PositionInBits();
+		if (!this.R2004Plus && (ncols <= 0 || nrows <= 0 ||
+			(long)ncols * nrows > (remaining - 2L * ((long)ncols + nrows)) / 18))
+		{
+			this.notify("Legacy ACAD_TABLE has no readable cell grid. Keeping its block reference.", NotificationType.Warning);
+			return template;
+		}
+
 		//Column widths BD 142 Repeats “# of columns” times
 		for (int i = 0; i < ncols; i++)
 		{
