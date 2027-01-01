@@ -77,7 +77,8 @@ export class DwgSummaryInfoReader extends DwgSectionIO {
 			const bytes: Uint8Array = this._reader.readBytes(textLength);
 			// Windows-1252 encoding - decode and strip null chars
 			const decoder = new TextDecoder('windows-1252');
-			value = decoder.decode(bytes).replace(/\0/g, '');
+			value = decoder.decode(bytes).replace(/\0/g, '')
+				.replace(/\\U\+([0-9a-f]{4})/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)));
 		}
 
 		return value;

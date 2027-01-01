@@ -4,7 +4,7 @@ import { DwgSectionIO } from '../DwgSectionIO.js';
 import { DwgSectionDefinition } from '../FileHeaders/DwgSectionDefinition.js';
 import { DwgStreamWriterBase } from './DwgStreamWriterBase.js';
 import { IDwgStreamWriter } from './IDwgStreamWriter.js';
-import { encodeCadString } from '../../TextEncoding.js';
+import { encodeLegacyDwgText } from '../../TextEncoding.js';
 
 export class DwgSummaryInfoWriter extends DwgSectionIO {
 	override get sectionName(): string { return DwgSectionDefinition.summaryInfo; }
@@ -15,12 +15,10 @@ export class DwgSummaryInfoWriter extends DwgSectionIO {
 	private _writer: IDwgStreamWriter;
 	declare protected readonly _version: ACadVersion;
 	private _writeStringMethod: (value: string) => void;
-    private readonly _encoding: string;
 
 	constructor(version: ACadVersion, stream: Uint8Array, encoding: string) {
 		super(version);
 		this._version = version;
-		this._encoding = encoding;
 		this._writer = DwgStreamWriterBase.getStreamWriter(version, stream, encoding);
 
 		if (version < ACadVersion.AC1021) {
@@ -64,7 +62,9 @@ export class DwgSummaryInfoWriter extends DwgSectionIO {
 	}
 
 	private _writeUnicodeString(value: string): void {
-		const bytes = encodeCadString(value ?? '', this._encoding);
+		// Protect literal escapes before encoding characters outside Windows-1252.
+		const text = value.replace(/\\(U\+[0-9a-f]{4})/gi, '\\U+005C$1');
+		const bytes = encodeLegacyDwgText(text, 'windows-1252');
 		this._writer.writeRawShort(bytes.length + 1);
 		this._writer.writeBytes(bytes);
 		this._writer.writeByte(0);
