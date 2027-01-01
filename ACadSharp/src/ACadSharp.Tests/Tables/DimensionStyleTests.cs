@@ -224,6 +224,13 @@ public class DimensionStyleTests : TableEntryCommonTests<DimensionStyle>
 	}
 
 	[Fact]
+	public void ScientificUsesDrawingSeparator()
+	{
+		var format = new ACadSharp.Types.Units.UnitStyleFormat { DecimalSeparator = ",", LinearDecimalPlaces = 2 };
+		Assert.Equal("1,25E-02", format.ToScientific(0.0125));
+	}
+
+	[Fact]
 	public void ApplyRoundingTest()
 	{
 		double value = 42.3645788954;
