@@ -90,4 +90,11 @@ public class CadFidelityTests
 		Assert.Equal(7, hatch.Elevation);
 		Assert.Equal(new XY(3, 4), Assert.Single(hatch.SeedPoints));
 	}
+
+	[Fact]
+	public void GradientRgb()
+	{
+		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046");
+		Assert.Equal(new Color(0x12, 0x34, 0x56), Assert.Single(hatch.GradientColor.Colors).Color);
+	}
 }
