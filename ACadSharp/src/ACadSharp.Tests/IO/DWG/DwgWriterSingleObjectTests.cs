@@ -70,6 +70,12 @@ public class DwgWriterSingleObjectTests : WriterSingleObjectTests
 		this.writeDwgFile(SingleCaseGenerator.DimStylePreservesTextArrowFit(), version);
 	}
 
+	[Fact]
+	public void ReadMTextPreservesAutoHeightColumnCount()
+	{
+		this.writeDwgFile(SingleCaseGenerator.MTextAutoHeightColumns(), ACadVersion.AC1032);
+	}
+
 	protected virtual void writeDwgFile(SingleCaseGenerator data, ACadVersion version)
 	{
 		Assert.True(data.HasExecuted, $"The writer has failed during it's execution.");
