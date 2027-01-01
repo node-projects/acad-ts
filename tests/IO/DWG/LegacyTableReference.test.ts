@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { AppId, DwgReader, DwgWriter, ExtendedDataString, TableEntity } from '../../../src/index.js';
+import { AppId, CadValueType, DwgReader, DwgWriter, ExtendedDataString, TableEntity } from '../../../src/index.js';
 import { readFileAsArrayBuffer } from '../../testHelpers.js';
 import { TestVariables } from '../../TestVariables.js';
 
@@ -8,6 +8,21 @@ function readTableSample(version: string) {
   reader.configuration.ignoreProxyGraphics = false;
   return reader.read();
 }
+
+it.each([
+  ['AC1018', 0xf74],
+  ['AC1021', 0xf0b],
+] as const)('exposes typed block handles in table cells in %s', (version, secondHandle) => {
+  const doc = readTableSample(version);
+  const table = doc.getCadObject(0xa35) as TableEntity;
+  for (const [column, handle] of [[3, 0xa0b], [4, secondHandle]] as const) {
+    const blocks = table.rows[1].cells[column].contents.filter(content => content.blockRecord != null);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].blockRecord!.handle).toBe(handle);
+    expect(blocks[0].cadValue.value).toBe(blocks[0].blockRecord);
+    expect(blocks[0].cadValue.valueType).toBe(CadValueType.Handle);
+  }
+});
 
 it.each(['AC1014', 'AC1015'])('resolves the stored ACAD_TABLE block and transform in %s', version => {
   const doc = readTableSample(version);
