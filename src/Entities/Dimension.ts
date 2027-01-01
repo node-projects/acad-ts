@@ -20,6 +20,8 @@ import { ExtendedData } from '../XData/ExtendedData.js';
 import { ExtendedDataInteger16 } from '../XData/ExtendedDataInteger16.js';
 import { ExtendedDataRecord } from '../XData/ExtendedDataRecord.js';
 import { XYZ } from '../Math/XYZ.js';
+import { LinearUnitFormat } from '../Types/Units/LinearUnitFormat.js';
+import { AngularUnitFormat } from '../Types/Units/AngularUnitFormat.js';
 
 export abstract class Dimension extends Entity {
 	attachmentPoint: AttachmentPointType = AttachmentPointType.TopLeft;
@@ -423,7 +425,26 @@ export abstract class Dimension extends Entity {
 			measurement = Math.round(measurement / style.rounding) * style.rounding;
 		}
 
-		return measurement.toFixed(style.decimalPlaces);
+		const format = style.getUnitStyleFormat();
+		// ARC_DIMENSION shares the angular flags but measures a length.
+		if (this.isAngular && this.objectName !== DxfFileToken.entityArcDimension) {
+			switch (style.angularUnit) {
+				case AngularUnitFormat.DecimalDegrees: return format.toDegrees(measurement);
+				case AngularUnitFormat.DegreesMinutesSeconds: return format.toDegreesMinutesSeconds(measurement);
+				case AngularUnitFormat.Gradians: return format.toGradians(measurement);
+				case AngularUnitFormat.Radians: return format.toRadians(measurement);
+				default: return format.toDecimal(measurement, true);
+			}
+		}
+
+		const scaled = measurement * style.linearScaleFactor;
+		switch (style.linearUnitFormat) {
+			case LinearUnitFormat.Scientific: return format.toScientific(scaled);
+			case LinearUnitFormat.Engineering: return format.toEngineering(scaled);
+			case LinearUnitFormat.Architectural: return format.toArchitectural(scaled);
+			case LinearUnitFormat.Fractional: return format.toFractional(scaled);
+			default: return format.toDecimal(scaled);
+		}
 	}
 }
 
