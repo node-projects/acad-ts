@@ -9,6 +9,24 @@ import { DxfWriter } from '../../../src/IO/DXF/DxfWriter.js';
 import { DxfBinaryReader } from '../../../src/IO/DXF/DxfStreamReader/DxfBinaryReader.js';
 import { encodeCadString } from '../../../src/IO/TextEncoding.js';
 
+it.each([
+  ['ANSI_936', '中文', 'd6d0cec4'],
+  ['ANSI_950', '中文', 'a4a4a4e5'],
+  ['ANSI_932', '日本語ｱ', '93fa967b8ceab1'],
+  ['KCS5601', '한글', 'c7d1b1db'],
+])('uses the declared %s code page for legacy DXF text', (codePage, text, hex) => {
+  for (const binary of [false, true]) {
+    const doc = new CadDocument(ACadVersion.AC1018);
+    doc.header.codePage = codePage;
+    doc.entities.add(new TextEntity(text));
+    const bytes = new Uint8Array(1024 * 1024);
+    new DxfWriter(bytes, doc, binary).write();
+    expect(Buffer.from(bytes).includes(Buffer.from(hex, 'hex'))).toBe(true);
+    const reread = DxfReader.readFromStream(bytes);
+    expect([...reread.entities].find(e => e instanceof TextEntity)?.value).toBe(text);
+  }
+});
+
 const modernVersions = [ACadVersion.AC1021, ACadVersion.AC1024, ACadVersion.AC1027, ACadVersion.AC1032];
 const unicodeText = 'Straße €5 ∅45,6 日本語';
 

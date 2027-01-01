@@ -33,6 +33,7 @@ const _singleByteDecoders: Set<string> = new Set([
 ]);
 
 const _singleByteEncoderMaps: Map<string, Map<string, number>> = new Map();
+const _doubleByteEncoderMaps = new Map<string, Map<string, number>>();
 
 const _windows1252Extras: Map<number, number> = new Map([
 	[0x20AC, 0x80],
@@ -159,7 +160,44 @@ export function encodeCadString(value: string | null | undefined, codePage: stri
 		return encodeSingleByte(text, encoding);
 	}
 
+	if (/[^\x00-\x7f]/.test(text) && ['gb2312', 'big5', 'shift_jis', 'euc-kr'].includes(encoding)) {
+		return encodeDoubleByte(text, encoding);
+	}
+
 	return encodeAsciiCompatible(text);
+}
+
+// Browsers only expose a UTF-8 TextEncoder. Invert the matching TextDecoder
+// once on first use, keeping single-byte forms (e.g. half-width kana) first.
+function encodeDoubleByte(text: string, encoding: string): Uint8Array {
+	let map = _doubleByteEncoderMaps.get(encoding);
+	if (!map) {
+		map = new Map();
+		const decoder = new TextDecoder(encoding);
+		const pair = new Uint8Array(2);
+		const single = pair.subarray(1);
+		for (let lead = 0; lead <= 0xfe; lead++) {
+			if (lead > 0 && lead < 0x81) continue;
+			pair[0] = lead;
+			for (let trail = lead ? 0x40 : 0x80; trail <= 0xff; trail++) {
+				pair[1] = trail;
+				const char = decoder.decode(lead ? pair : single);
+				if (char.length === 1 && char !== '\uFFFD' && !map.has(char)) {
+					map.set(char, (lead << 8) | trail);
+				}
+			}
+		}
+		_doubleByteEncoderMaps.set(encoding, map);
+	}
+	const bytes = new Uint8Array(text.length * 2);
+	let offset = 0;
+	for (const char of text) {
+		const ascii = char.charCodeAt(0);
+		const code = ascii < 0x80 ? ascii : map.get(char) ?? REPLACEMENT_BYTE;
+		if (code > 0xff) bytes[offset++] = code >>> 8;
+		bytes[offset++] = code & 0xff;
+	}
+	return bytes.subarray(0, offset);
 }
 
 /** Preserve unsupported UTF-16 code units as AutoCAD escapes in legacy DWG text. */
