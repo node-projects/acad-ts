@@ -44,3 +44,11 @@ it('clones gradient stops independently', () => {
   source.clone().colors[0].value = 0.75;
   expect(source.colors[0].value).toBe(0.25);
 });
+
+it('transforms justified text alignment points', () => {
+  const text = new TextEntity();
+  text.horizontalAlignment = TextHorizontalAlignment.Center;
+  text.alignmentPoint = new XYZ(2, 4, 0);
+  text.applyTransform(Transform.createTranslation(new XYZ(1, 2, 0)));
+  expect(text.alignmentPoint).toEqual(new XYZ(3, 6, 0));
+});

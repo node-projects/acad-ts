@@ -87,6 +87,9 @@ export class TextEntity extends Entity implements IText {
 
 		const matrix = transform.matrix;
 		this.insertPoint = transform.applyTransform(this.insertPoint);
+		if (this.horizontalAlignment !== TextHorizontalAlignment.Left || this.verticalAlignment !== TextVerticalAlignmentType.Baseline) {
+			this.alignmentPoint = transform.applyTransform(this.alignmentPoint);
+		}
 
 		const xScale = Math.hypot(matrix.m00, matrix.m10, matrix.m20);
 		const yScale = Math.hypot(matrix.m01, matrix.m11, matrix.m21);
