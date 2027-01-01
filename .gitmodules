@@ -1,0 +1,3 @@
+[submodule "ACadSharp/src/CSUtilities"]
+	path = ACadSharp/src/CSUtilities
+	url = https://github.com/DomCR/CSUtilities.git

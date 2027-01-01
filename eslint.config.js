@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'output/**', 'reference/**'],
+    ignores: ['ACadSharp/**', 'dist/**', 'node_modules/**', 'output/**', 'reference/**'],
   },
   ...tseslint.configs.recommended,
   {
