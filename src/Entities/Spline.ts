@@ -286,9 +286,7 @@ export class Spline extends Entity {
 	}
 
 	private _getStartAndEndKnots(knots: number[]): { uStart: number; uEnd: number } {
-		if (this.isClosed) {
-			return { uStart: knots[0], uEnd: knots[knots.length - 1] };
-		} else if (this.isPeriodic) {
+		if (this.isPeriodic) {
 			return { uStart: knots[this.degree], uEnd: knots[knots.length - this.degree - 1] };
 		} else {
 			return { uStart: knots[0], uEnd: knots[knots.length - 1] };
