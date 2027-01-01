@@ -35,3 +35,12 @@ it('keeps dimension line suppression independent of extension lines', () => {
   expect(header.dimensionSuppressFirstExtensionLine).toBe(false);
   expect(header.dimensionSuppressSecondExtensionLine).toBe(true);
 });
+
+it('clones gradient stops independently', () => {
+  const source = new HatchGradientPattern();
+  const stop = new GradientColor();
+  stop.value = 0.25;
+  source.colors.push(stop);
+  source.clone().colors[0].value = 0.75;
+  expect(source.colors[0].value).toBe(0.25);
+});
