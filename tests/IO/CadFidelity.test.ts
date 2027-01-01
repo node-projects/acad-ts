@@ -70,3 +70,9 @@ it('samples a full ellipse without repeating its first vertex', () => {
 it('reads DXF hatch island style', () => {
   expect((readEntity('HATCH', 'AcDbHatch', '75\n1') as Hatch).style).toBe(HatchStyleType.Outer);
 });
+
+it('keeps the elevation point out of hatch seeds', () => {
+  const hatch = readEntity('HATCH', 'AcDbHatch', '10\n0\n20\n0\n30\n7\n98\n1\n10\n3\n20\n4') as Hatch;
+  expect(hatch.elevation).toBe(7);
+  expect(hatch.seedPoints).toEqual([new XY(3, 4)]);
+});
