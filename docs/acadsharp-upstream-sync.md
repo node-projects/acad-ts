@@ -22,6 +22,47 @@ separator and at least two exponent digits. This review covers the change
 history and regression suites. It does not establish byte-for-byte equivalence
 across formats or identical APIs. Follow the [sync order](../memory/README.md).
 
+## Open PR and issue review, 2027-01-01
+
+This review is separate from the upstream master cursor. We screened 62 older third-party PRs by title, then inspected selected diffs and ran focused reproductions. We excluded the maintainer's and our own branches, drafts and PRs opened in the preceding 14 days. The C# commits adapt the relevant changes and tests from each PR. Each records its author and head SHA. When a PR lands upstream, compare its final diff with our fork before porting it again.
+
+| Source | Regression checked | C# | TypeScript |
+| --- | --- | --- | --- |
+| [#1225](https://github.com/DomCR/ACadSharp/pull/1225) | A periodic spline marked closed stays inside its control hull. | [`f125494e1`](https://github.com/node-projects/acad-ts/commit/f125494e1c8911fb82365b1c987910a3a375f9ab) | [`b6b1a77d5`](https://github.com/node-projects/acad-ts/commit/b6b1a77d5b196a40fa3aba8b80457b4f36126210) |
+| [#1353](https://github.com/DomCR/ACadSharp/pull/1353) | After scale and rotation the INSERT base maps to (10, 20) and the exploded point to (1, 24). | [`dc95c2428`](https://github.com/node-projects/acad-ts/commit/dc95c2428c9504add98a4ba63331bf88674ad620) | Already correct |
+| [#1406](https://github.com/DomCR/ACadSharp/pull/1406) | Translation moves the hatch origin while the line offset stays (0, 0.5). | [`9ba47d043`](https://github.com/node-projects/acad-ts/commit/9ba47d0435fe358432349ab06094327f98bf3620) | Already correct |
+| [#1407](https://github.com/DomCR/ACadSharp/pull/1407) | The AC1032 SHAPE at 0x889 keeps style unnamed1 after rewriting. | [`44321d7ee`](https://github.com/node-projects/acad-ts/commit/44321d7eea38845afdd42681258b682fa3b80bad) | Already correct |
+| [#1412](https://github.com/DomCR/ACadSharp/pull/1412) | The last text-style handle encodes a null hard pointer (0x50). | [`509df398c`](https://github.com/node-projects/acad-ts/commit/509df398c8cb662c816174b031d373b4f43f65a4) | [`5a4e33ada`](https://github.com/node-projects/acad-ts/commit/5a4e33adac9ec75d0624bc511339d061b933ae16) |
+| [#1423](https://github.com/DomCR/ACadSharp/pull/1423) | Non-rational hatch curves ignore Z weights. Rational quarter circles keep them. | [`1d630af75`](https://github.com/node-projects/acad-ts/commit/1d630af75a3d5bc541fbc245eacb7af87995da83) | [`43debf486`](https://github.com/node-projects/acad-ts/commit/43debf486fddb1189dded49f44d55acd2d162879) |
+| [#1459](https://github.com/DomCR/ACadSharp/pull/1459) | Diameter and ordinate dimensions use linear units even with extra flags set. | [`2db204388`](https://github.com/node-projects/acad-ts/commit/2db204388686e584afe4b9bdf01937d85a389e1d) | [`24ff08f80`](https://github.com/node-projects/acad-ts/commit/24ff08f8066280724833890db73557789810d511) |
+| [#1468](https://github.com/DomCR/ACadSharp/pull/1468) | DWG R2000+ preserves DIMATFIT separately from the legacy DIMFIT setting. | [`93f825b45`](https://github.com/node-projects/acad-ts/commit/93f825b45928c977558fd8c105e0f301136544af) | [`1dab678d7`](https://github.com/node-projects/acad-ts/commit/1dab678d74aa94f13f65a8bb294897d52568da03), [`6fa3efc50`](https://github.com/node-projects/acad-ts/commit/6fa3efc50ada8b2374484c94078fe818ea9f8ac1) |
+| [#1471](https://github.com/DomCR/ACadSharp/pull/1471) | Dynamic MTEXT keeps three auto-height columns after two rewrites. | [`a63aac63f`](https://github.com/node-projects/acad-ts/commit/a63aac63f7125fd2b4d1e1f47837d5539f8ac8bd) | [`f97fdd52f`](https://github.com/node-projects/acad-ts/commit/f97fdd52f9abb47c422c2237df05270131d5263f) |
+| [#1473](https://github.com/DomCR/ACadSharp/pull/1473) | The three-point angular dimension arc selects 90 or 270 degrees in either leg order. | [`9adca63f7`](https://github.com/node-projects/acad-ts/commit/9adca63f74d37c6ab11aaed10c1c35674492f79d) | [`e3c421c9b`](https://github.com/node-projects/acad-ts/commit/e3c421c9b885907a7c32bc84ea82dff0a1c7c198) |
+| [#1478](https://github.com/DomCR/ACadSharp/pull/1478) | The arc dimension sweep follows the extrusion normal. | [`770df1722`](https://github.com/node-projects/acad-ts/commit/770df17229ef3823ce1511cfc8bf85266ae91fe9) | [`cabdc3322`](https://github.com/node-projects/acad-ts/commit/cabdc3322bd2b9f633d0776f8734bc253ae1a326) |
+| [#1479](https://github.com/DomCR/ACadSharp/pull/1479) | DXF codes 148 and 149 and the DWG paper origin represent one point. | [`16f37547c`](https://github.com/node-projects/acad-ts/commit/16f37547c7ac925dce75c1cd10e93039cff748a5) | [`f8ff58c88`](https://github.com/node-projects/acad-ts/commit/f8ff58c880d64e2304003d26a957a48e55e4172e) |
+| [#1480](https://github.com/DomCR/ACadSharp/pull/1480) | The page setup dictionary handle in the DWG header resolves to the actual dictionary. | [`6df70dc48`](https://github.com/node-projects/acad-ts/commit/6df70dc48fe2b484ad9fe09d37b97190ea0e88c7) | [`f99a19b33`](https://github.com/node-projects/acad-ts/commit/f99a19b332246ba882cef6230bd749b2475d8855) |
+| [#1483](https://github.com/DomCR/ACadSharp/pull/1483) | A rotated UCS on a tilted plane yields ordinate distances 3 and 7. | [`3a8ece6bf`](https://github.com/node-projects/acad-ts/commit/3a8ece6bf4fbbcfa89a4283afb11b6bbee0cbf38) | [`5aa06cbea`](https://github.com/node-projects/acad-ts/commit/5aa06cbeaf90375a9a68e0cba1d644ff445c373d) |
+| [#1487](https://github.com/DomCR/ACadSharp/pull/1487) | A radius-10 quarter circle at linear scale 2 displays 31.42. | [`befb7dbc6`](https://github.com/node-projects/acad-ts/commit/befb7dbc60ec4e25a3638dce8d00c96c9a14914b) | [`485af6367`](https://github.com/node-projects/acad-ts/commit/485af6367b7d7617b2a5e305b9b51762e3fd3475) |
+| [#1437](https://github.com/DomCR/ACadSharp/issues/1437) | The Annotative MLEADERSTYLE at 0xE5 matches the DXF in AC1024 and AC1032. | [`38aec1c1c`](https://github.com/node-projects/acad-ts/commit/38aec1c1c298c2e58ad79625bbb6d42ef7233537) | [`1589c5d77`](https://github.com/node-projects/acad-ts/commit/1589c5d77c0978e5b06a2dd06b65e9209d530288) |
+| [#1400](https://github.com/DomCR/ACadSharp/issues/1400) | TILEMODELIGHTSYNCH round-trips both numeric flag values instead of writing ASCII 48. | [`1d628afd7`](https://github.com/node-projects/acad-ts/commit/1d628afd72e96e07b2834158e27f44d301b26cdc) | [`ee728e677`](https://github.com/node-projects/acad-ts/commit/ee728e677ccd0fc4fd1f91f7b8623b85554c92d6) |
+
+### Exclusions and follow-up
+
+- [#1458](https://github.com/DomCR/ACadSharp/pull/1458) passed its regression on the unchanged fork. Our DXF writer already emits POLYLINE codes 39, 40 and 41. Applying the patch would duplicate them.
+- [#1408](https://github.com/DomCR/ACadSharp/pull/1408) is covered by the scientific formatting changes in `4487db063` and `e83761614`.
+- [#1216](https://github.com/DomCR/ACadSharp/pull/1216) would change how we classify sloped, text-annotated leaders. The existing TypeScript fixture expects a hook in that case. Check an independently saved DXF with that geometry before changing it.
+- Broader custom object implementations and opaque proxy rewrites need independent file checks. Passing the library's own round-trip tests alone cannot establish compatibility with AutoCAD.
+
+### Legacy ACAD_TABLE references
+
+The C# reader already resolves ACAD_TABLE through the INSERT prefix. Commit `93b2eeeef` adds bounds checks and tests. The TypeScript reader now uses the same path in `095674de9`. In the AC1014 and AC1015 samples, handles 0x528 and 0xA35 resolve to `*T9` and `*T16`. Both libraries preserve nonuniform scale, rotation and synthetic application XData in an AC1015 rewrite.
+
+Use `TableEntity.Block` and `GetTransform()` in C#, or `TableEntity.block` and `getTransform()` in TypeScript. Read application records via `ExtendedData` or `extendedData`. The library does not infer a block from proxy graphics or interpret application-specific XData. A generic ACAD_PROXY_ENTITY without a readable reference is outside this coverage. These tests do not establish AC1012 table support. The local Electrical corpus contained 271 AC1015 drawings, but none supplied a matching ACAD_TABLE for an independent test.
+
+### Validation of the review
+
+The .NET 9 suite passed 3,350 tests with 3 skipped. TypeScript passed 984 with 8 skipped. Lint, type checking, the minified ESM build and all six NuGet targets passed. The minified bundle also resolved the two legacy sample references with proxy graphics disabled.
+
 ## Result
 
 The 2027-01-01 review checked seven additional commits through upstream v3.8.101. DWG and DXF dictionary writers now snapshot entry handles and names once, preserving order while avoiding repeated array construction. The upstream 2,000-XRecord dictionary regression is converted for all eight supported modern writer versions in DWG, ASCII DXF and binary DXF. Implicit zero-page validation now checks the cumulative decompressed position before creating the gap, with native section-map regressions for a valid gap and an invalid cumulative size. Existing local variable-text escaping, multiline-attribute downgrade warnings, and proxy-object omission behavior remain intact. CI continues to use Node.js 22 and 24.
