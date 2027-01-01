@@ -1,11 +1,14 @@
 # ACadSharp upstream synchronization
 
 - Original port baseline: [3010994939c1bc21df0c9e2931e9baee4564815a](https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a)
-- Last commit reviewed: [7a10fa3516e88af79794a40c11a3e02b3eb7f549](https://github.com/DomCR/ACadSharp/commit/7a10fa3516e88af79794a40c11a3e02b3eb7f549)
-- Review order: chronological/topological, 1191 commits, inclusive of all commits after the original baseline.
-- Review date: 2026-12-25
+- Last commit reviewed: [695516a7f097b4688add1011e8e017d461a85ac2](https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2)
+- Review order: chronological/topological, 1198 commits, inclusive of all commits after the original baseline.
+- Review date: 2027-01-01
+- Validation: 960 tests passed, 8 skipped; lint, typecheck and build passed.
 
 ## Result
+
+The 2027-01-01 review checked seven additional commits through upstream v3.8.101. DWG and DXF dictionary writers now snapshot entry handles and names once, preserving order while avoiding repeated array construction. The upstream 2,000-XRecord dictionary regression is converted for all eight supported modern writer versions in DWG, ASCII DXF and binary DXF. Implicit zero-page validation now checks the cumulative decompressed position before creating the gap, with native section-map regressions for a valid gap and an invalid cumulative size. Existing local variable-text escaping, multiline-attribute downgrade warnings, and proxy-object omission behavior remain intact. CI continues to use Node.js 22 and 24.
 
 The 2026-12-25 review checked 197 additional commits through upstream v3.8.99, including historical branch commits newly merged into master. Converted DXF CadValue dates/formatting and shared SYSTEMTIME conversion, 2D and lightweight vertex IDs, parent XData placement, independent XData cloning, layer-name references, linetype text-style handles, layout/viewport UCS, raster units, table defaults, ByEntity DWG colors, current lineweight indices, MText extents, R13/R14 dimension-style flags, zero-vector angular dimensions, MINSERT grid explosion, failsafe template building, inherited createDefaults, and bounded byte/page/decompression/handle reads. Existing native R2007 output, SVG improvements and prior round-trip fixes remain intact. CRC verification and opt-in proxy graphics remain available for compatibility; C# namespace/interface migrations do not replace the TypeScript architecture.
 
@@ -1266,3 +1269,10 @@ Validation: the complete default Vitest suite passed with 865 tests and 8 skippe
 | 1189 | [8d4c52c9](https://github.com/DomCR/ACadSharp/commit/8d4c52c9091cc94e9396abaf28beb45f8717000e) | 2026-12-23 | Fix OLE2 DXF parsing and round-trip coverage | Regression coverage added — December IO round trips; OLE2 binary chunk parsing already works locally. |
 | 1190 | [8d6a7a56](https://github.com/DomCR/ACadSharp/commit/8d6a7a561fe23035edcc01e210b55f9769230b6c) | 2026-12-23 | Merge pull request #1551 from DomCR/issue/1550_dxfreader-ole2frame-fix | Reviewed — integration; constituent commits audited individually. |
 | 1191 | [7a10fa35](https://github.com/DomCR/ACadSharp/commit/7a10fa3516e88af79794a40c11a3e02b3eb7f549) | 2026-12-23 | #1551 v3.8.99 | Reviewed — C# release/version metadata only; no npm version bump. |
+| 1192 | [9ae41238](https://github.com/DomCR/ACadSharp/commit/9ae41238ffda8c749ee80fefa8bf056abbaa7461) | 2026-12-26 | Write dictionaries in linear time: read EntryHandles and EntryNames once | Converted — snapshot dictionary arrays before both DWG and DXF writer loops; retain entry ordering and filtering. |
+| 1193 | [d16785ec](https://github.com/DomCR/ACadSharp/commit/d16785ec0b220c040c5efa0b68223e9e5c61d152) | 2026-12-26 | Add a round-trip test for a dictionary of 2,000 XRecords | Converted — verify every entry name and value across 24 DWG/ASCII DXF/binary DXF version combinations in strict reader mode. |
+| 1194 | [51b5d30f](https://github.com/DomCR/ACadSharp/commit/51b5d30f4637470a6814fe7915117c3e0e52214d) | 2026-12-27 | Merge pull request #1555 from toprakemir/dictionary-write-performance | Reviewed — integration only; no additional source conflict resolution. |
+| 1195 | [eda9fbd2](https://github.com/DomCR/ACadSharp/commit/eda9fbd2bf12890b647990d2b1d8326736f78c01) | 2026-12-27 | #1555 v3.8.100 | Reviewed — C# release/version metadata only; no npm version bump. |
+| 1196 | [f0320b85](https://github.com/DomCR/ACadSharp/commit/f0320b85db59891fd4b58a47298f464150b22b67) | 2026-12-23 | Fix decompressed size validation offset | Converted — validate the cumulative zero-gap end before allocating implicit pages; preserve valid gaps and reject invalid cumulative positions. |
+| 1197 | [10cdf3b5](https://github.com/DomCR/ACadSharp/commit/10cdf3b52fd489f618c8f2616bc965561bd70fb6) | 2026-12-27 | Merge pull request #1553 from DomCR/issue/1552_dwgreader-decompsize-fix | Reviewed — integration only; no additional source conflict resolution. |
+| 1198 | [695516a7](https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2) | 2026-12-27 | #1553 v3.8.101 | Reviewed — C# release/version metadata only; no npm version bump. |

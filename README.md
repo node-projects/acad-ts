@@ -6,7 +6,7 @@ TypeScript library to read and write AutoCAD DWG and DXF files. Ported from the 
 
 Based on commit: https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a
 
-Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/7a10fa3516e88af79794a40c11a3e02b3eb7f549 (see [commit-by-commit audit](docs/acadsharp-upstream-sync.md)).
+Last compared upstream commit: https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2 (see [commit-by-commit audit](docs/acadsharp-upstream-sync.md)).
 
 ## Features
 
