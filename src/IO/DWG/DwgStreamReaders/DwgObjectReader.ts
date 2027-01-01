@@ -3400,8 +3400,8 @@ export class DwgObjectReader extends DwgSectionIO {
     mLeaderStyle.enableBlockContentRotation = this._objectReader.readBit();
     mLeaderStyle.blockContentConnection = this._objectReader.readBitShort() as BlockContentConnectionType;
     mLeaderStyle.scaleFactor = this._objectReader.readBitDouble();
-    mLeaderStyle.overwritePropertyValue = this._objectReader.readBit();
     mLeaderStyle.isAnnotative = this._objectReader.readBit();
+    mLeaderStyle.overwritePropertyValue = this._objectReader.readBit();
     mLeaderStyle.breakGapSize = this._objectReader.readBitDouble();
     if (this.r2010Plus) {
       mLeaderStyle.textAttachmentDirection = this._objectReader.readBitShort() as TextAttachmentDirectionType;

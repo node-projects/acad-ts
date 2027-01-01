@@ -4743,8 +4743,8 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeBit(mLeaderStyle.enableBlockContentRotation);
 		this._writer.writeBitShort(mLeaderStyle.blockContentConnection);
 		this._writer.writeBitDouble(mLeaderStyle.scaleFactor);
-		this._writer.writeBit(mLeaderStyle.overwritePropertyValue);
 		this._writer.writeBit(mLeaderStyle.isAnnotative);
+		this._writer.writeBit(mLeaderStyle.overwritePropertyValue);
 		this._writer.writeBitDouble(mLeaderStyle.breakGapSize);
 
 		if (this.r2010Plus) {
