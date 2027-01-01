@@ -58,7 +58,7 @@ import { VertexFaceRecord } from '../../../Entities/VertexFaceRecord.js';
 import { PolygonMeshVertex } from '../../../Entities/PolygonMeshVertex.js';
 import { Viewport } from '../../../Entities/Viewport.js';
 import { XLine } from '../../../Entities/XLine.js';
-import { CadImage } from '../../../Entities/CadWipeoutBase.js';
+import { CadImage, ClipMode } from '../../../Entities/CadWipeoutBase.js';
 import { RasterImage } from '../../../Entities/RasterImage.js';
 import { Wipeout } from '../../../Entities/Wipeout.js';
 import { Seqend } from '../../../Entities/Seqend.js';
@@ -1439,6 +1439,9 @@ export abstract class DxfSectionWriterBase {
     this._writer.write(282, image.contrast, subclass);
     this._writer.write(283, image.fade, subclass);
     this._writer.writeHandle(360, image.definitionReactor, subclass);
+    if (this.version >= ACadVersion.AC1024) {
+      this._writer.write(290, image.clipMode === ClipMode.Inside, subclass);
+    }
     this._writer.write(71, image.clipType, subclass);
     this._writer.write(91, image.clipBoundaryVertices.length);
     for (const v of image.clipBoundaryVertices) {

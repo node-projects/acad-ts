@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  ACadVersion, BlockRecord, Insert, Layer, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
+  ACadVersion, BlockRecord, Insert, Layer, ClipMode, ImageDefinition, RasterImage, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
   Ellipse, GradientColor, Hatch, HatchGradientPattern, HatchStyleType, PdfUnderlay, RenderMode,
   TextEntity, TextHorizontalAlignment, Transform, XY, XYZ,
 } from '../../src/index.js';
@@ -150,4 +150,20 @@ it('keeps the same layer when only its name casing changes', () => {
   layer.name = 'CABLE';
   expect(layer.name).toBe('CABLE');
   expect(doc.layers!.tryGetValue('cable')).toBe(layer);
+});
+
+it('preserves inside clipping for a DXF raster image', () => {
+  const doc = new CadDocument(ACadVersion.AC1024);
+  const definition = new ImageDefinition('photo');
+  definition.fileName = 'photo.png';
+  const image = new RasterImage(definition);
+  image.clipMode = ClipMode.Inside;
+  image.size = new XY(10, 10);
+  image.clipBoundaryVertices.push(new XY(0, 0), image.size);
+  doc.entities.add(image);
+  const bytes = new Uint8Array(1024 * 1024);
+  DxfWriter.writeToStream(bytes, doc);
+  const [restored] = [...DxfReader.readFromStream(bytes).entities];
+  expect(restored).toBeInstanceOf(RasterImage);
+  expect((restored as RasterImage).clipMode).toBe(ClipMode.Inside);
 });
