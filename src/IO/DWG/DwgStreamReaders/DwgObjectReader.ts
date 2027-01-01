@@ -3163,6 +3163,9 @@ export class DwgObjectReader extends DwgSectionIO {
     if (this._version <= ACadVersion.AC1021) {
       leader.textHeight = this._objectReader.readBitDouble();
       leader.textWidth = this._objectReader.readBitDouble();
+    } else {
+      // R2010+ omits the box. Resolve it from the linked MTEXT during build.
+      template.useAnnotationExtents = true;
     }
     leader.hookLineDirection = this._objectReader.readBit() ? HookLineDirection.Same : HookLineDirection.Opposite;
     leader.arrowHeadEnabled = this._objectReader.readBit();
