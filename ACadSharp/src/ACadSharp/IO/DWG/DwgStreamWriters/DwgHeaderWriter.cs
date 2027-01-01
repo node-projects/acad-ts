@@ -1011,8 +1011,8 @@ namespace ACadSharp.IO.DWG
 				this._writer.WriteBitLong(this._header.TimeZone);
 				//RC : LIGHTGLYPHDISPLAY
 				this._writer.WriteByte((byte)this._header.DisplayLightGlyphs);
-				//RC : TILEMODELIGHTSYNCH	??
-				this._writer.WriteByte((byte)'0');
+				//RC : TILEMODELIGHTSYNCH
+				this._writer.WriteByte((byte)(this._header.TileModeLightSync ? 1 : 0));
 				//RC : DWFFRAME
 				this._writer.WriteByte((byte)this._header.DwgUnderlayFramesVisibility);
 				//RC : DGNFRAME

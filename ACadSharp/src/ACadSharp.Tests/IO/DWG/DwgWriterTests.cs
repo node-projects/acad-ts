@@ -81,6 +81,18 @@ public class DwgWriterTests : IOTestsBase
 	[InlineData(ACadVersion.AC1024)]
 	[InlineData(ACadVersion.AC1027)]
 	[InlineData(ACadVersion.AC1032)]
+	public void TileModeLightSyncRoundtrips(ACadVersion version)
+	{
+		var doc = new CadDocument(version);
+		Assert.True(DwgRoundtrip.Roundtrip(doc).Header.TileModeLightSync);
+		doc.Header.TileModeLightSync = false;
+		Assert.False(DwgRoundtrip.Roundtrip(doc).Header.TileModeLightSync);
+	}
+
+	[Theory]
+	[InlineData(ACadVersion.AC1024)]
+	[InlineData(ACadVersion.AC1027)]
+	[InlineData(ACadVersion.AC1032)]
 	public void WriteTextStyleWithNullXrefBlockHandle(ACadVersion version)
 	{
 		CadDocument doc = new CadDocument(version);

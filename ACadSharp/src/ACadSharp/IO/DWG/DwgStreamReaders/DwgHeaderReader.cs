@@ -1034,8 +1034,8 @@ namespace ACadSharp.IO.DWG
 				_header.TimeZone = _reader.ReadBitLong();
 				//RC : LIGHTGLYPHDISPLAY
 				_header.DisplayLightGlyphs = _reader.ReadRawChar();
-				//RC : TILEMODELIGHTSYNCH	??
-				_reader.ReadRawChar();
+				//RC : TILEMODELIGHTSYNCH
+				_header.TileModeLightSync = _reader.ReadRawChar() == 1;
 				//RC : DWFFRAME
 				_header.DwgUnderlayFramesVisibility = _reader.ReadRawChar();
 				//RC : DGNFRAME

@@ -1709,6 +1709,9 @@ public class CadHeader
 	[CadSystemVariable("$LIGHTGLYPHDISPLAY", 280)]
 	public char DisplayLightGlyphs { get; set; }
 
+	/// <summary>Synchronize model-space lighting across viewports (DWG TILEMODELIGHTSYNCH).</summary>
+	public bool TileModeLightSync { get; set; } = true;
+
 	/// <summary>
 	/// Controls whether the lineweights of objects are displayed.<br/>
 	/// 0 = Lineweight is not displayed<br/>
