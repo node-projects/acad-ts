@@ -43,7 +43,7 @@ function sample(): CadDocument {
   const element = new MLineStyleElement(); element.offset = 0.5; element.lineType = continuous; element.color = new Color(1);
   style.addElement(element);
   document.mLineStyles!.add(style);
-  for (const dimStyle of document.dimensionStyles) dimStyle.dimensionFit = 1;
+  for (const dimStyle of document.dimensionStyles) dimStyle.dimensionTextArrowFit = 1;
   for (const vport of document.vPorts) vport.ucsIconDisplay = UscIconType.OnLower;
   const ole = new Ole2Frame(); ole.binaryData = Uint8Array.from({ length: 16 }, (_, i) => i); ole.isPaperSpace = true; ole.lockAspect = 2;
   document.entities.add(ole);
@@ -74,7 +74,7 @@ describe('DWG writer keeps data that the DWG reader decodes', () => {
   });
 
   it('DIMSTYLE DIMATFIT', () => {
-    expect([...roundTrip(sample()).dimensionStyles].every(d => d.dimensionFit === 1)).toBe(true);
+    expect([...roundTrip(sample()).dimensionStyles].every(d => d.dimensionTextArrowFit === 1)).toBe(true);
   });
 
   it('VPORT UCSICON bits', () => {
@@ -121,7 +121,7 @@ function snapshot(document: CadDocument) {
     inserts: [...document.blockRecords].map(r => [r.name, [...r.insertHandles].filter(h => document.getCadObject(h) != null).sort()]).sort(),
     previews: [...document.blockRecords].map(r => [r.name, r.preview?.length ?? 0]).sort(),
     mlineStyles: [...(document.mLineStyles ?? [])].map(s => [s.name, s.elements.map(e => e.lineType?.name ?? null)]).sort(),
-    dimFit: [...document.dimensionStyles].map(d => [d.name, d.dimensionFit]).sort(),
+    dimAtFit: [...document.dimensionStyles].map(d => [d.name, d.dimensionTextArrowFit]).sort(),
     headerFlags: [document.header!.xEdit, document.header!.extendedNames, document.header!.displayLineWeight, document.header!.loadOLEObject, document.header!.endCaps, document.header!.joinStyle],
   };
 }
