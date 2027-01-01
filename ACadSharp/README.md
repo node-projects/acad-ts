@@ -1,10 +1,18 @@
-﻿# ACadSharp
-![Build&Test](https://github.com/DomCr/ACadSharp/actions/workflows/csharp.yml/badge.svg) ![License](https://img.shields.io/github/license/DomCr/ACadSharp) ![nuget](https://img.shields.io/nuget/v/Acadsharp) ![downloads](https://img.shields.io/nuget/dt/ACadSharp) [![Coverage Status](https://coveralls.io/repos/github/DomCR/ACadSharp/badge.svg?branch=master)](https://coveralls.io/github/DomCR/ACadSharp?branch=master) 
----
+# DotNetProjects.ACadSharp
 
-C# library to read/write cad files like dxf/dwg.
+This [ACadSharp](https://github.com/DomCR/ACadSharp) fork is maintained alongside
+[acad-ts](https://github.com/node-projects/acad-ts). It includes legacy DWG/DXF
+export, serialization fixes and SVG improvements from
+[PR #1316](https://github.com/DomCR/ACadSharp/pull/1316).
 
-Check the [documentation](https://domcr.github.io/ACadSharp/index.html) for specific information about the library.
+```sh
+dotnet add package DotNetProjects.ACadSharp
+```
+
+The assembly and namespaces remain `ACadSharp`. Remove any direct reference to
+the original package before installing this fork.
+
+Check the [upstream documentation](https://domcr.github.io/ACadSharp/index.html) for specific information about the library.
 
 ### Features
 
@@ -24,8 +32,8 @@ For other format export like svg, image, json or pdf check :construction: [ACadS
 |      | DxfReader | DxfWriter | DwgReader | DwgWriter |
 ------ | :-------: | :-------: | :-------: | :-------: |
 AC1006 |    :x:    |   :x:     |    :heavy_check_mark:    |    :x:    |
-AC1009 |    :heavy_check_mark:    |   :x:     |    :heavy_check_mark:    |    :x:    |
-AC1012 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :x:    |    :x:    |
+AC1009 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
+AC1012 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
 AC1014 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
 AC1015 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
 AC1018 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
@@ -33,6 +41,8 @@ AC1021 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_m
 AC1024 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
 AC1027 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
 AC1032 |    :heavy_check_mark:    |   :heavy_check_mark:     |    :heavy_check_mark:    |    :heavy_check_mark:    |
+
+R12 output supports a subset of entities. Unsupported legacy objects may be omitted or rejected.
 
 Code Example
 ---
@@ -51,15 +61,14 @@ private static void onNotification(object sender, NotificationEventArgs e)
 }
 ```
 
-For more code examples [check](https://github.com/DomCR/ACadSharp/tree/master/src/ACadSharp.Examples).
+For more code examples [check](https://github.com/node-projects/acad-ts/tree/master/ACadSharp/src/ACadSharp.Examples).
 
 Building
 ---
 
-Before building run:
+From the repository root run:
 
 ```console
 git submodule update --init --recursive
+dotnet build ACadSharp/src/ACadSharp/ACadSharp.csproj
 ```
-
-This command will clone the submodules necessary to build the project.

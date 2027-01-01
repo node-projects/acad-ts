@@ -1,0 +1,42 @@
+name: ACadSharp
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: 0.0.0-ci
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - name: Run ACadSharp tests
+        shell: pwsh
+        run: |
+          Get-Content ACadSharp/github.env | ForEach-Object {
+            $key, $value = $_ -split ': ', 2
+            Set-Item "env:$key" $value.Trim('"')
+          }
+          dotnet test ACadSharp/src/ACadSharp.Tests -f net9.0
+      - name: Pack all target frameworks
+        env:
+          VERSION: ${{ inputs.version }}
+        run: dotnet pack ACadSharp/src/ACadSharp/ACadSharp.csproj -c Release -p:GeneratePackageOnBuild=false -p:Version="$env:VERSION" -o packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: packages/DotNetProjects.ACadSharp.*.nupkg
+          if-no-files-found: error

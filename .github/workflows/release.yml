@@ -12,12 +12,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build and publish package
+  build:
+    name: Build npm package
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      dist-tag: ${{ steps.release.outputs.dist-tag }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name }}
       RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
@@ -51,6 +51,9 @@ jobs:
           if (!semver.test(version) || version.includes('+')) {
             throw new Error('Release tag must be an npm-compatible SemVer version, optionally prefixed with v, without build metadata.');
           }
+          if (process.env.RELEASE_PRERELEASE === 'true' && !version.includes('-')) {
+            throw new Error('Use a prerelease suffix such as -beta.1 to avoid publishing a stable NuGet package.');
+          }
           const tag = process.env.RELEASE_PRERELEASE === 'true' || version.includes('-') ? 'next' : 'latest';
           appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ndist-tag=${tag}\n`);
           NODE
@@ -82,15 +85,73 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `filename=${pkg.filename}\n`);
           NODE
 
-      - name: Upload package to GitHub release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: ${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  dotnet:
+    needs: build
+    uses: ./.github/workflows/dotnet.yml
+    with:
+      version: ${{ needs.build.outputs.version }}
+
+  assets:
+    needs: [build, dotnet]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Attach both packages to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PACKAGE_FILE: ${{ steps.package.outputs.filename }}
-        run: gh release upload "$RELEASE_TAG" "$PACKAGE_FILE" --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" ./*.tgz ./*.nupkg --clobber
 
+  npm:
+    needs: [build, assets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@11
       - name: Publish package to npm
         env:
-          PACKAGE_FILE: ${{ steps.package.outputs.filename }}
-          NPM_DIST_TAG: ${{ steps.release.outputs.dist-tag }}
-        run: npm publish "./$PACKAGE_FILE" --access public --tag "$NPM_DIST_TAG"
+          NPM_DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+        run: npm publish ./*.tgz --access public --tag "$NPM_DIST_TAG"
+
+  nuget:
+    needs: assets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: jogibear9988
+      - name: Publish package to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push ./*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

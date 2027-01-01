@@ -6,6 +6,22 @@
 - Review date: 2027-01-01
 - Validation: 960 tests passed, 8 skipped; lint, typecheck and build passed.
 
+## C# fork and TypeScript parity
+
+The [C# fork](../ACadSharp) includes upstream through `695516a7f097b4688add1011e8e017d461a85ac2`
+and [PR #1316](https://github.com/DomCR/ACadSharp/pull/1316) at
+`84b228ffeaab5cd972a11bfd5773a4417807549f`. The PR compared acad-ts through
+`3c4c3415` against upstream `7a10fa35`. Its FIELD and modeler work overlaps
+PRs #1351 and #1350, so those branches were not merged separately.
+
+The subsequent TypeScript changes through `f3870fafe` match the newer upstream
+dictionary snapshots, 2,000-XRecord regression and cumulative decompression
+offset check. C# checks the running position per page and TypeScript checks the
+gap end before allocation. Both scientific unit formatters now use the drawing
+separator and at least two exponent digits. This review covers the change
+history and regression suites. It does not establish byte-for-byte equivalence
+across formats or identical APIs. Follow the [sync order](../memory/README.md).
+
 ## Result
 
 The 2027-01-01 review checked seven additional commits through upstream v3.8.101. DWG and DXF dictionary writers now snapshot entry handles and names once, preserving order while avoiding repeated array construction. The upstream 2,000-XRecord dictionary regression is converted for all eight supported modern writer versions in DWG, ASCII DXF and binary DXF. Implicit zero-page validation now checks the cumulative decompressed position before creating the gap, with native section-map regressions for a valid gap and an invalid cumulative size. Existing local variable-text escaping, multiline-attribute downgrade warnings, and proxy-object omission behavior remain intact. CI continues to use Node.js 22 and 24.

@@ -2,15 +2,15 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net8.0;net9.0;net10.0;net48;netstandard2.1;netstandard2.0</TargetFrameworks>
-		<Authors>DomCr</Authors>
-		<PackageId>ACadSharp</PackageId>
+		<Authors>DomCr, DotNetProjects</Authors>
+		<PackageId>DotNetProjects.ACadSharp</PackageId>
 		<PackageTags>C# Dwg Dxf</PackageTags>
-		<RepositoryUrl>https://github.com/DomCR/ACadSharp</RepositoryUrl>
+		<RepositoryUrl>https://github.com/node-projects/acad-ts</RepositoryUrl>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<RepositoryType>git</RepositoryType>
-		<PackageProjectUrl>https://github.com/DomCR/ACadSharp</PackageProjectUrl>
+		<PackageProjectUrl>https://github.com/node-projects/acad-ts/tree/master/ACadSharp</PackageProjectUrl>
 		<Copyright>Copyright (c) 2026 Albert Domenech</Copyright>
-		<Description>C# library to read/write cad files like dxf/dwg.</Description>
+		<Description>DotNetProjects fork of ACadSharp for reading and writing DWG and DXF files, maintained alongside acad-ts.</Description>
 		<GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">True</GeneratePackageOnBuild>
 	</PropertyGroup>
 
