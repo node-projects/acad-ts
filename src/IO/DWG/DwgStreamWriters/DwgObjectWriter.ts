@@ -3632,9 +3632,11 @@ export class DwgObjectWriter extends DwgSectionIO {
 	private _writeDictionary(dictionary: CadDictionary): void {
 		const entries: NonGraphicalObject[] = [];
 		const handleNamePairs: Array<{ handle: number; name: string }> = [];
-		for (let i = 0; i < dictionary.entryHandles.length; i++) {
-			const handle = dictionary.entryHandles[i];
-			const name = dictionary.entryNames[i];
+		const entryHandles = dictionary.entryHandles;
+		const entryNames = dictionary.entryNames;
+		for (let i = 0; i < entryHandles.length; i++) {
+			const handle = entryHandles[i];
+			const name = entryNames[i];
 			const item = dictionary.getEntry<NonGraphicalObject>(name);
 			if (item == null) continue;
 			if (this._skipEntry(item).skip) continue;

@@ -91,9 +91,11 @@ export class DxfObjectsSectionWriter extends DxfSectionWriterBase {
     this._writer.write(280, dict.hardOwnerFlag);
     this._writer.write(281, dict.clonningFlags as number);
 
-	for (let i = 0; i < dict.entryHandles.length; i++) {
-	  const handle = dict.entryHandles[i];
-	  const entryName = dict.entryNames[i];
+	const entryHandles = dict.entryHandles;
+	const entryNames = dict.entryNames;
+	for (let i = 0; i < entryHandles.length; i++) {
+	  const handle = entryHandles[i];
+	  const entryName = entryNames[i];
 	  const item = dict.getEntry<NonGraphicalObject>(entryName);
 	  if (item instanceof CadDictionary && item.entryNames.length === 0) continue;
 	  if (item == null || entryName === CadDictionary.acadMaterial || !this._isObjectSupported(item)) {
