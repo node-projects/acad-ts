@@ -1090,14 +1090,6 @@ internal partial class DwgObjectWriter : DwgSectionIO
 	private void writeInsert(Insert insert)
 	{
 		this.writeCommonInsertData(insert);
-
-		if (insert.IsMultiple)
-		{
-			this._writer.WriteBitShort((short)insert.ColumnCount);
-			this._writer.WriteBitShort((short)insert.RowCount);
-			this._writer.WriteBitDouble(insert.ColumnSpacing);
-			this._writer.WriteBitDouble(insert.RowSpacing);
-		}
 	}
 
 	private void writeLeader(Leader leader)

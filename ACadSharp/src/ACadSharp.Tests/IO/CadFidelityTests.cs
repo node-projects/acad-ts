@@ -143,4 +143,26 @@ public class CadFidelityTests
 		Assert.NotNull(dict.DefaultEntry);
 		Assert.Same(dict.DefaultEntry, dict.GetEntry<XRecord>("Child"));
 	}
+
+	[Fact]
+	public void MultipleInsertWritesEachSpacingOnce()
+	{
+		var doc = new CadDocument(ACadVersion.AC1015);
+		var block = new ACadSharp.Tables.BlockRecord("Grid");
+		doc.BlockRecords.Add(block);
+		doc.Entities.Add(new Insert(block) { ColumnCount = 3, RowCount = 2, ColumnSpacing = 38.125, RowSpacing = 79.875 });
+		using var stream = new MemoryStream();
+		DwgWriter.Write(stream, doc);
+
+		// AC1015 leaves the object stream uncompressed. Bit doubles need not be byte aligned.
+		static string Bits(byte[] bytes) => string.Concat(bytes.Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
+		string bits = Bits(stream.ToArray());
+		foreach (double spacing in new[] { 38.125, 79.875 })
+		{
+			string pattern = Bits(BitConverter.GetBytes(spacing));
+			int first = bits.IndexOf(pattern, StringComparison.Ordinal);
+			Assert.True(first >= 0);
+			Assert.Equal(first, bits.LastIndexOf(pattern, StringComparison.Ordinal));
+		}
+	}
 }
