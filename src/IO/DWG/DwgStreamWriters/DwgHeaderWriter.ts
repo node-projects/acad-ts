@@ -1,4 +1,5 @@
 import { CadDocument } from '../../../CadDocument.js';
+import { CadDictionary } from '../../../Objects/CadDictionary.js';
 import { CadUtils } from '../../../CadUtils.js';
 import { CadHeader, SpaceLineTypeScaling, EntityPlotStyleType } from '../../../Header/CadHeader.js';
 import { ACadVersion } from '../../../ACadVersion.js';
@@ -673,7 +674,8 @@ export class DwgHeaderWriter extends DwgSectionIO {
 			this._writer.writeVariableText(this._header.styleSheetName);
 
 			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, this._document.layouts);
-			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, null!);
+			const settings = this._document.rootDictionary?.getEntry<CadDictionary>(CadDictionary.acadPlotSettings);
+			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, settings ?? null);
 			this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, null!);
 		}
 
