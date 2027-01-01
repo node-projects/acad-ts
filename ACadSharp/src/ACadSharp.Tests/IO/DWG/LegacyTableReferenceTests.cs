@@ -10,6 +10,23 @@ namespace ACadSharp.Tests.IO.DWG;
 public class LegacyTableReferenceTests
 {
 	[Theory]
+	[InlineData("AC1018", 0xF74UL)]
+	[InlineData("AC1021", 0xF0BUL)]
+	public void BlockCellsExposeTypedHandles(string version, ulong secondHandle)
+	{
+		var doc = DwgReader.Read(Path.Combine(TestVariables.SamplesFolder, $"sample_{version}.dwg"));
+		var table = doc.GetCadObject<TableEntity>(0xA35);
+		var cells = table.Rows[1].Cells;
+		foreach (var (column, handle) in new[] { (3, 0xA0BUL), (4, secondHandle) })
+		{
+			var content = Assert.Single(cells[column].Contents, c => c.BlockRecord != null);
+			Assert.Equal(handle, content.BlockRecord.Handle);
+			Assert.Same(content.BlockRecord, content.CadValue.Value);
+			Assert.Equal(CadValueType.Handle, content.CadValue.ValueType);
+		}
+	}
+
+	[Theory]
 	[InlineData("AC1014")]
 	[InlineData("AC1015")]
 	public void ReadsStoredTableBlockReference(string version)

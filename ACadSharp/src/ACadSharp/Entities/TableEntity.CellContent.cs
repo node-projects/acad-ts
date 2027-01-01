@@ -69,7 +69,7 @@ public partial class TableEntity
 		{
 			this.BlockRecord = block;
 			this.ContentType = TableCellContentType.Block;
-			this.CadValue.SetValue(block);
+			this.CadValue.SetValue(block, CadValueType.Handle);
 		}
 
 		/// <summary>
