@@ -1725,14 +1725,10 @@ internal partial class DwgObjectWriter : DwgSectionIO
 		this._writer.WriteBitShort((short)mLeaderStyle.BlockContentConnection);
 		//	BD	142	Scale factor
 		this._writer.WriteBitDouble(mLeaderStyle.ScaleFactor);
+				this._writer.WriteBit(mLeaderStyle.IsAnnotative);
 		//	B	295	Property changed, meaning not totally clear
-		//	might be set to true if something changed after loading,
-		//	or might be used to trigger updates in dependent MLeaders.
-		//	sequence seems to be different in DXF
-		this._writer.WriteBit(mLeaderStyle.OverwritePropertyValue);
 		//	B	296	Is annotative?
-		this._writer.WriteBit(mLeaderStyle.IsAnnotative);
-		//	BD	143	Break size
+//	BD	143	Break size
 		this._writer.WriteBitDouble(mLeaderStyle.BreakGapSize);
 
 		if (this.R2010Plus)

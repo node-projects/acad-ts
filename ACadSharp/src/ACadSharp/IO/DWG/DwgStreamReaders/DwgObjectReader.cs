@@ -4460,14 +4460,10 @@ namespace ACadSharp.IO.DWG
 			mLeaderStyle.BlockContentConnection = (BlockContentConnectionType)this._objectReader.ReadBitShort();
 			//	BD	142	Scale factor
 			mLeaderStyle.ScaleFactor = this._objectReader.ReadBitDouble();
+						mLeaderStyle.IsAnnotative = this._objectReader.ReadBit();
 			//	B	295	Property changed, meaning not totally clear
-			//	might be set to true if something changed after loading,
-			//	or might be used to trigger updates in dependent MLeaders.
-			//	sequence seems to be different in DXF
-			mLeaderStyle.OverwritePropertyValue = this._objectReader.ReadBit();
 			//	B	296	Is annotative?
-			mLeaderStyle.IsAnnotative = this._objectReader.ReadBit();
-			//	BD	143	Break size
+//	BD	143	Break size
 			mLeaderStyle.BreakGapSize = this._objectReader.ReadBitDouble();
 
 			if (this.R2010Plus)
