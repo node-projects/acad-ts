@@ -104,4 +104,12 @@ public class CadFidelityTests
 		var pdf = ReadEntity<PdfUnderlay>("PDFREFERENCE", "AcDbUnderlayReference", "10\n4\n20\n5\n30\n0");
 		Assert.Equal(new XYZ(4, 5, 0), pdf.InsertPoint);
 	}
+
+	[Fact]
+	public void PdfClip()
+	{
+		var pdf = ReadEntity<PdfUnderlay>("PDFUNDERLAY", "AcDbUnderlayReference", "11\n1\n21\n2\n11\n6\n21\n7\n281\n65");
+		Assert.Equal(new[] { new XY(1, 2), new XY(6, 7) }, pdf.ClipBoundaryVertices);
+		Assert.Equal(65, pdf.Contrast);
+	}
 }

@@ -2624,6 +2624,14 @@ internal abstract class DxfSectionReaderBase
 
 		switch (this._reader.Code)
 		{
+			case 11:
+				double x = this._reader.ValueAsDouble;
+				this._reader.ReadNext();
+				if (this._reader.Code == 21)
+					((UnderlayEntity<T>)tmp.CadObject).ClipBoundaryVertices.Add(new XY(x, this._reader.ValueAsDouble));
+				else
+					this.lockPointer = true;
+				return true;
 			case 340:
 				tmp.DefinitionHandle = this._reader.ValueAsHandle;
 				return true;
