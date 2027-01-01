@@ -52,3 +52,17 @@ it('transforms justified text alignment points', () => {
   text.applyTransform(Transform.createTranslation(new XYZ(1, 2, 0)));
   expect(text.alignmentPoint).toEqual(new XYZ(3, 6, 0));
 });
+
+it('samples a full ellipse without repeating its first vertex', () => {
+  const ellipse = new Ellipse();
+  ellipse.center = new XYZ(3, 4, 0);
+  ellipse.majorAxisEndPoint = new XYZ(6, 0, 0);
+  ellipse.radiusRatio = 0.5;
+  ellipse.normal = new XYZ(0, 0, 2);
+  const points = ellipse.polygonalVertexes(4);
+  expect(points).toHaveLength(4);
+  expect(points[1].x).toBeCloseTo(3, 9);
+  expect(points[1].y).toBeCloseTo(7, 9);
+  expect(points[3].y).toBeCloseTo(1, 9);
+  expect(ellipse.polarCoordinateRelativeToCenter(Math.PI / 2).y).toBeCloseTo(7, 9);
+});

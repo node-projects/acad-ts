@@ -162,19 +162,17 @@ export class Ellipse extends Entity {
 
 		const start = this.startParameter;
 		let end = this.endParameter;
-		if (end < start) {
-			end += Math.PI * 2;
-		}
-
+		if (end <= start) end += Math.PI * 2;
+		const full = Math.abs(end - start - Math.PI * 2) < 1e-12;
 		const stepCount = Math.max(2, precision);
-		const step = (end - start) / (stepCount - 1);
+		const step = (end - start) / (full ? stepCount : stepCount - 1);
 		const vertexes: XYZ[] = [];
 		for (let index = 0; index < stepCount; index++) {
 			vertexes.push(this.polarCoordinateRelativeToCenter(start + step * index));
 		}
 
 		vertexes[0] = this.polarCoordinateRelativeToCenter(this.startParameter);
-		vertexes[vertexes.length - 1] = this.polarCoordinateRelativeToCenter(this.endParameter);
+		if (!full) vertexes[vertexes.length - 1] = this.polarCoordinateRelativeToCenter(this.endParameter);
 		return vertexes;
 	}
 }
