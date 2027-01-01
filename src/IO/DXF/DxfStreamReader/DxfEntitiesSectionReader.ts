@@ -45,7 +45,8 @@ export class DxfEntitiesSectionReader extends DxfSectionReaderBase {
       const owner = this._builder.tryGetObjectTemplate<ICadOwnerTemplate>(template.ownerHandle);
 
       if (template.ownerHandle === null) {
-        this._builder.modelSpaceEntities.add(template.cadObject);
+        const space = template.entityMode === 1 ? this._builder.paperSpaceEntities : this._builder.modelSpaceEntities;
+        space.add(template.cadObject);
       } else if (owner) {
         owner.ownedObjectsHandlers.add(template.cadObject.handle);
       } else {

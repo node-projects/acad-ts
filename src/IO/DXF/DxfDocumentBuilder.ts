@@ -31,6 +31,7 @@ export class DxfDocumentBuilder extends CadDocumentBuilder {
   }
 
   public modelSpaceEntities: Set<Entity> = new Set<Entity>();
+  public paperSpaceEntities: Set<Entity> = new Set<Entity>();
 
   public modelSpaceTemplate: CadBlockRecordTemplate | null = null;
 
@@ -49,10 +50,22 @@ export class DxfDocumentBuilder extends CadDocumentBuilder {
       this.addTemplate(this.modelSpaceTemplate);
     }
 
+    // R12 DWG and DXF can mark paper-space entities without defining a space block.
+    let paperSpace = this.blockRecords.tryGetValue(BlockRecord.paperSpaceName);
+    if (this.paperSpaceEntities.size > 0 && !paperSpace) {
+      paperSpace = BlockRecord.paperSpace;
+      this.blockRecords.add(paperSpace);
+      this.addTemplate(new CadBlockRecordTemplate(paperSpace));
+    }
+
     this.createMissingHandles();
 
     for (const entity of this.modelSpaceEntities) {
       this.modelSpaceTemplate!.ownedObjectsHandlers.add(entity.handle);
+    }
+    if (paperSpace && this.paperSpaceEntities.size > 0) {
+      const template = this.tryGetObjectTemplate<CadBlockRecordTemplate>(paperSpace.handle)!;
+      for (const entity of this.paperSpaceEntities) template.ownedObjectsHandlers.add(entity.handle);
     }
 
     this.registerTables();

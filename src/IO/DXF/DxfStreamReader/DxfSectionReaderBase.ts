@@ -445,6 +445,7 @@ export abstract class DxfSectionReaderBase {
         template.layerName = this._reader.valueAsString;
         break;
       case 67:
+        template.entityMode = this._reader.valueAsShort === 1 ? 1 : 2;
         break;
       case 92:
       case 160:
@@ -1889,7 +1890,6 @@ export abstract class DxfSectionReaderBase {
     const tmp = template as CadViewportTemplate;
 
     switch (this._reader.code as number) {
-      case 67:
       case 68:
         return true;
       case 69:
