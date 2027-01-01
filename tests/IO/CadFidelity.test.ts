@@ -22,3 +22,16 @@ it('preserves both days and the time of day in DWG timers', () => {
   expect(header.totalEditingTime).toBe(273906789);
   expect(header.userElapsedTimeSpan).toBe(86399999);
 });
+
+it('keeps dimension line suppression independent of extension lines', () => {
+  const doc = new CadDocument(ACadVersion.AC1024);
+  doc.header.dimensionSuppressFirstExtensionLine = false;
+  doc.header.dimensionSuppressSecondExtensionLine = true;
+  doc.header.dimensionSuppressFirstDimensionLine = true;
+  doc.header.dimensionSuppressSecondDimensionLine = false;
+  const header = roundtrip(doc).header;
+  expect(header.dimensionSuppressFirstDimensionLine).toBe(true);
+  expect(header.dimensionSuppressSecondDimensionLine).toBe(false);
+  expect(header.dimensionSuppressFirstExtensionLine).toBe(false);
+  expect(header.dimensionSuppressSecondExtensionLine).toBe(true);
+});
