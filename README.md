@@ -10,6 +10,26 @@ Read, edit and write AutoCAD DWG and DXF files in TypeScript or .NET. Starting w
 4.0.0, each [GitHub release](https://github.com/node-projects/acad-ts/releases)
 ships both libraries at the same version.
 
+## What this fork adds to ACadSharp
+
+Compared with [upstream ACadSharp 3.8.101](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2),
+[DotNetProjects.ACadSharp 4.2.0](https://www.nuget.org/packages/DotNetProjects.ACadSharp/4.2.0)
+adds the following capabilities and fixes while keeping the `ACadSharp` namespaces.
+
+| Area | What changes for you |
+| --- | --- |
+| Legacy export | Write R11/R12 (AC1009) DWG and DXF files and R13 (AC1012) DWG files. Older formats cannot represent every modern entity. |
+| SVG export | Render LEADER entities, set the background for adaptive colors and use `SvgConfiguration.WriteObjectIds` to trace SVG elements back to CAD handles and block insertion paths. |
+| Blocks and geometry | Explode inserts with nonzero block origins in the right place, move hatches without changing pattern spacing and avoid spurious bounds at the origin for periodic splines. |
+| Dimensions and annotations | Measure ordinate dimensions in the drawing’s user coordinate system, respect the selected arc in angular dimensions and recover LEADER text box sizes from linked MTEXT. |
+| DWG and DXF round trips | Write MINSERT array data only once and preserve details such as plot style dictionary entries, PDF clipping boundaries and raster image clipping mode. |
+
+For browser and Node.js projects, **acad-ts** provides a TypeScript implementation.
+We apply fixes to C# first, then port applicable changes and test the same cases
+in TypeScript. See the [upstream issue and PR tracker](ACadSharp/README.md#upstream-fixes-in-this-fork)
+for partial fixes and open gaps, and the [fork review](docs/acadsharp-fork-review.md)
+for paired regression tests.
+
 ## Installation
 
 ### TypeScript
