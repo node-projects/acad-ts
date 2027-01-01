@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  ACadVersion, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
+  ACadVersion, BlockRecord, Insert, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
   Ellipse, GradientColor, Hatch, HatchGradientPattern, HatchStyleType, PdfUnderlay, RenderMode,
   TextEntity, TextHorizontalAlignment, Transform, XY, XYZ,
 } from '../../src/index.js';
@@ -117,4 +117,23 @@ it('resolves both named and default dictionary entries', () => {
   const dict = DxfReader.readFromStream(new TextEncoder().encode(dxf)).getCadObject(0xb) as CadDictionaryWithDefault;
   expect(dict.defaultEntry?.handle).toBe(0xc);
   expect(dict.getEntry('Child')).toBe(dict.defaultEntry);
+});
+
+it('writes each MINSERT spacing once in the uncompressed AC1015 stream', () => {
+  const doc = new CadDocument(ACadVersion.AC1015);
+  const block = new BlockRecord('Grid');
+  doc.blockRecords.add(block);
+  const insert = new Insert(block);
+  insert.columnCount = 3;
+  insert.rowCount = 2;
+  insert.columnSpacing = 38.125;
+  insert.rowSpacing = 79.875;
+  doc.entities.add(insert);
+  const bits = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(2).padStart(8, '0')).join('');
+  const stream = bits(DwgWriter.writeToBuffer(doc));
+  for (const spacing of [38.125, 79.875]) {
+    const bytes = new Uint8Array(8);
+    new DataView(bytes.buffer).setFloat64(0, spacing, true);
+    expect(stream.split(bits(bytes))).toHaveLength(2);
+  }
 });
