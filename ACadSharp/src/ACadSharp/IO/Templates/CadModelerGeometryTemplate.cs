@@ -9,7 +9,9 @@ internal class CadModelerGeometryTemplate<T> : CadEntityTemplate<T>
 {
 	public List<ulong> MaterialHandles { get; } = new();
 
-	public StringBuilder AcisText { get; } = new();
+	private readonly List<(bool GroupOne, string Text)> _satChunks = new();
+
+	public void AddSatChunk(bool groupOne, string text) => this._satChunks.Add((groupOne, text));
 
 	public CadModelerGeometryTemplate() : base(new T())
 	{
@@ -23,9 +25,24 @@ internal class CadModelerGeometryTemplate<T> : CadEntityTemplate<T>
 	{
 		base.build(builder);
 
-		if (this.AcisText.Length > 0 && this.CadObject is ModelerGeometry geometry)
+		if (this._satChunks.Count > 0)
 		{
-			geometry.SetAcisText(this.AcisText.ToString());
+			// ODA ends a line with group 1 after full group 3 chunks. AutoCAD
+			// starts it with group 1, so a short or final group 3 is a suffix.
+			int firstThree = this._satChunks.FindIndex(c => !c.GroupOne);
+			bool suffix = firstThree > 0 &&
+				(this._satChunks[firstThree - 1].Text.Length >= 250 ||
+				 !this._satChunks[this._satChunks.Count - 1].GroupOne ||
+				 this._satChunks.Exists(c => !c.GroupOne && c.Text.Length < 250));
+			var sat = new StringBuilder();
+			foreach (var chunk in this._satChunks)
+			{
+				if (suffix && chunk.GroupOne && sat.Length > 0) sat.Append('\n');
+				sat.Append(chunk.Text);
+				if (!suffix && chunk.GroupOne) sat.Append('\n');
+			}
+			if (suffix) sat.Append('\n');
+			this.CadObject.SetAcisText(sat.ToString());
 		}
 	}
 }

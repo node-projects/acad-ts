@@ -1766,10 +1766,8 @@ internal abstract class DxfSectionReaderBase
 		switch (this._reader.Code)
 		{
 			case 1:
-				tmp.AcisText.Append(this._reader.ValueAsString).Append('\n');
-				return true;
 			case 3:
-				tmp.AcisText.Append(this._reader.ValueAsString);
+				tmp.AddSatChunk(this._reader.Code == 1, this._reader.ValueAsString);
 				return true;
 			case 2:
 				geometry.Guid = new Guid(this._reader.ValueAsString);
