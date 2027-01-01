@@ -1,0 +1,33 @@
+using ACadSharp.Entities;
+using ACadSharp.IO;
+using ACadSharp.Objects;
+using ACadSharp.Tests.IO.DWG;
+using CSMath;
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Xunit;
+
+namespace ACadSharp.Tests.IO;
+
+public class CadFidelityTests
+{
+	private static T ReadEntity<T>(string name, string subclass, string codes) where T : Entity
+	{
+		string dxf = $"0\nSECTION\n2\nENTITIES\n0\n{name}\n5\n11\n100\nAcDbEntity\n8\n0\n100\n{subclass}\n{codes}\n0\nENDSEC\n0\nEOF\n";
+		using var stream = new MemoryStream(Encoding.ASCII.GetBytes(dxf));
+		return DxfReader.Read(stream).Entities.OfType<T>().Single();
+	}
+
+	[Fact]
+	public void DwgDuration()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		doc.Header.TotalEditingTime = new TimeSpan(3, 4, 5, 6, 789);
+		doc.Header.UserElapsedTimeSpan = new TimeSpan(0, 23, 59, 59, 999);
+		var header = DwgRoundtrip.Roundtrip(doc).Header;
+		Assert.Equal(doc.Header.TotalEditingTime, header.TotalEditingTime);
+		Assert.Equal(doc.Header.UserElapsedTimeSpan, header.UserElapsedTimeSpan);
+	}
+}

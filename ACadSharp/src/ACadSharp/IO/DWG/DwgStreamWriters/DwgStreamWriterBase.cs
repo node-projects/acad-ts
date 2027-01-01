@@ -656,7 +656,7 @@ internal abstract class DwgStreamWriterBase : StreamIO, IDwgStreamWriter
 	public void WriteTimeSpan(TimeSpan value)
 	{
 		this.WriteBitLong(value.Days);
-		this.WriteBitLong(value.Milliseconds);
+		this.WriteBitLong((int)(value.Ticks % TimeSpan.TicksPerDay / TimeSpan.TicksPerMillisecond));
 	}
 
 	public void WriteUInt(uint value)
