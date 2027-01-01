@@ -3202,7 +3202,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 
 			if ((mtext.backgroundFillFlags & BackgroundFillFlags.UseBackgroundFillColor) !== BackgroundFillFlags.None) {
 				this._writer.writeBitDouble(mtext.backgroundScale);
-				this._writer.writeCmColor(mtext.backgroundColor);
+				this._writer.writeCmColor(mtext.backgroundColor ?? Color.byBlock);
 				this._writer.writeBitLong(mtext.backgroundTransparency);
 			}
 		}
