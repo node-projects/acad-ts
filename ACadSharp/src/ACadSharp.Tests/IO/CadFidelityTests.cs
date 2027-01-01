@@ -45,4 +45,15 @@ public class CadFidelityTests
 		Assert.False(header.DimensionSuppressFirstExtensionLine);
 		Assert.True(header.DimensionSuppressSecondExtensionLine);
 	}
+
+	[Fact]
+	public void GradientClone()
+	{
+		var source = new HatchGradientPattern();
+		source.Colors.Add(new GradientColor { Value = 0.25 });
+		var copy = source.Clone();
+		Assert.Single(source.Colors);
+		Assert.Single(copy.Colors).Value = 0.75;
+		Assert.Equal(0.25, source.Colors[0].Value);
+	}
 }
