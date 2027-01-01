@@ -97,4 +97,11 @@ public class CadFidelityTests
 		var hatch = ReadEntity<Hatch>("HATCH", "AcDbHatch", "450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046");
 		Assert.Equal(new Color(0x12, 0x34, 0x56), Assert.Single(hatch.GradientColor.Colors).Color);
 	}
+
+	[Fact]
+	public void PdfAlias()
+	{
+		var pdf = ReadEntity<PdfUnderlay>("PDFREFERENCE", "AcDbUnderlayReference", "10\n4\n20\n5\n30\n0");
+		Assert.Equal(new XYZ(4, 5, 0), pdf.InsertPoint);
+	}
 }

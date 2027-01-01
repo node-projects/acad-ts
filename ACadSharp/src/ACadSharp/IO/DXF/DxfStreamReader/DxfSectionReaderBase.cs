@@ -328,6 +328,7 @@ internal abstract class DxfSectionReaderBase
 			case DxfFileToken.EntityMultiLeader:
 				return this.readEntityCodes<MultiLeader>(new CadMLeaderTemplate(), this.readMLeader);
 			case DxfFileToken.EntityPdfUnderlay:
+			case "PDFREFERENCE":
 				return this.readEntityCodes<PdfUnderlay>(new CadUnderlayTemplate<PdfUnderlayDefinition>(new PdfUnderlay()), this.readUnderlayEntity<PdfUnderlayDefinition>);
 			case DxfFileToken.EntityPoint:
 				return this.readEntityCodes<Point>(new CadEntityTemplate<Point>(), this.readEntitySubclassMap);
