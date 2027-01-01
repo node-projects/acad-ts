@@ -879,10 +879,8 @@ export class DwgObjectReader extends DwgSectionIO {
       case DxfFileToken.objectAecCleanupGroupDef: template = this._readAecCleanupGroup(); break;
       case 'ACDBDICTIONARYWDFLT': template = this._readDictionaryWithDefault(); break;
       case 'ACDBPLACEHOLDER': template = this._readPlaceHolder(); break;
-      // Tables saved into older drawings are custom/proxy data, not the R2004+
-      // table layout. Preserve them through the unknown-class path below.
-      case 'ACAD_TABLE': if (this.r2004Plus) template = this._readTableEntity(); break;
-			case 'ACIDBLOCKREFERENCE': template = this._readInsert(); break;
+      case 'ACAD_TABLE': template = this._readTableEntity(); break;
+      case 'ACIDBLOCKREFERENCE': template = this._readInsert(); break;
       case DxfFileToken.objectDimensionAssociation: template = this._readDimensionAssociation(); break;
       case 'DBCOLOR': template = this._readDbColor(); break;
       case 'DICTIONARYVAR': template = this._readDictionaryVar(); break;
@@ -4373,6 +4371,13 @@ export class DwgObjectReader extends DwgSectionIO {
     table.horizontalDirection = this._mergedReaders.read3BitDouble();
     const ncols = this._mergedReaders.readBitLong();
     const nrows = this._mergedReaders.readBitLong();
+    // Down-saved tables may have an INSERT prefix without a usable cell grid.
+    // Each width/height needs at least two bits and each cell at least 18.
+    const remaining = this._objectDataEndInBits - this._objectReader.positionInBits();
+    if (!this.r2004Plus && (ncols <= 0 || nrows <= 0 || ncols * nrows > (remaining - 2 * (ncols + nrows)) / 18)) {
+      this._builder.notify('Legacy ACAD_TABLE has no readable cell grid. Keeping its block reference.', NotificationType.Warning);
+      return template;
+    }
     for (let i = 0; i < ncols; i++) {
       const c = new TableEntityColumn();
       c.width = this._mergedReaders.readBitDouble();
