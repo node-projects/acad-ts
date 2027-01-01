@@ -298,7 +298,10 @@ export class UnitStyleFormat {
 	}
 
 	public toScientific(value: number): string {
-		return value.toExponential(this.linearDecimalPlaces).toUpperCase();
+		if (!Number.isFinite(value)) return String(value);
+		const [mantissa, exponent] = value.toExponential(this.linearDecimalPlaces).split('e');
+		const digits = exponent.slice(1).padStart(2, '0');
+		return this.toDecimal(Number(mantissa)) + 'E' + exponent[0] + digits;
 	}
 
 	private static _getFraction(number: number, precision: number): { numerator: number; denominator: number } {
