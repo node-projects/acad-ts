@@ -2922,7 +2922,7 @@ export class DwgObjectReader extends DwgSectionIO {
       dimStyle.alternateUnitZeroHandling = this._objectReader.readBitShort() as ZeroHandling;
       dimStyle.alternateUnitToleranceZeroHandling = this._objectReader.readBitShort() as ZeroHandling;
       dimStyle.cursorUpdate = this._objectReader.readBit();
-      dimStyle.dimensionFit = this._objectReader.readBitShort();
+      dimStyle.dimensionTextArrowFit = this._objectReader.readBitShort();
     }
     if (this.r2007Plus) {
       dimStyle.isExtensionLineLengthFixed = this._objectReader.readBit();

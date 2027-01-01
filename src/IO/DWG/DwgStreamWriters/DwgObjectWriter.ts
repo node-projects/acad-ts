@@ -1012,7 +1012,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 			this._writer.writeBitShort(dimStyle.alternateUnitZeroHandling);
 			this._writer.writeBitShort(dimStyle.alternateUnitToleranceZeroHandling);
 			this._writer.writeBit(dimStyle.cursorUpdate);
-			this._writer.writeBitShort(dimStyle.dimensionFit);
+			this._writer.writeBitShort(dimStyle.dimensionTextArrowFit);
 		}
 
 		if (this.r2007Plus) {
