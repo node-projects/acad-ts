@@ -196,6 +196,19 @@ public class DwgPreR13ReaderTests : CadReaderTestsBase<DwgReader>
 		Assert.Equal(2.252867, mesh.Vertices.First().Location.Y, 6);
 	}
 
+	[Fact]
+	public void R12ViewportsBelongToPaperSpace()
+	{
+		var doc = DwgReader.Read(System.IO.Path.Combine(TestVariables.SamplesFolder, "sample_AC1009.dwg"));
+		Assert.Equal(156, doc.Entities.Count);
+		Assert.Empty(doc.Entities.OfType<Viewport>());
+		var viewports = doc.PaperSpace.Entities.OfType<Viewport>().OrderByDescending(v => v.Width).ToArray();
+		Assert.Collection(viewports,
+			v => Assert.Equal(23.757575, v.Width, 6),
+			v => Assert.Equal(9.087999, v.Width, 6));
+		Assert.All(viewports, v => Assert.Same(doc.PaperSpace, v.Owner));
+	}
+
 	[Theory]
 	[MemberData(nameof(PreR13DwgFilePaths))]
 	public void Tables(FileModel test)
