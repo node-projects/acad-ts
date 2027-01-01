@@ -2228,9 +2228,8 @@ export class DwgObjectReader extends DwgSectionIO {
               for (let k = 0; k < numknots; ++k) splineEdge.knots.push(this._objectReader.readBitDouble());
               for (let p = 0; p < numctlpts; ++p) {
                 const cp = this._objectReader.read2RawDouble();
-                let wheight = 0;
-                if (splineEdge.isRational) wheight = this._objectReader.readBitDouble();
-                splineEdge.controlPoints.push(new XYZ(cp.x, cp.y, wheight));
+                const weight = splineEdge.isRational ? this._objectReader.readBitDouble() : 1;
+                splineEdge.controlPoints.push(new XYZ(cp.x, cp.y, weight));
               }
               if (this.r2010Plus) {
                 const nfitPoints = this._objectReader.readBitLong();

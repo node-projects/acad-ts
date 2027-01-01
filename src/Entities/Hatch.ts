@@ -15,6 +15,7 @@ import { BoundaryPathFlags } from './BoundaryPathFlags.js';
 import { BoundingBox } from '../Math/BoundingBox.js';
 import { Polyline2D } from './Polyline2D.js';
 import { Spline } from './Spline.js';
+import { SplineFlags } from './SplineFlags.js';
 import { Vertex2D } from './Vertex2D.js';
 import { XYZ } from '../Math/XYZ.js';
 import { XY } from '../Math/XY.js';
@@ -273,9 +274,10 @@ export class HatchBoundaryPathSpline extends HatchBoundaryPathEdge {
 		spline.controlPoints = (this.controlPoints.length > 0
 			? this.controlPoints.map((point) => new XYZ(point.x, point.y, 0))
 			: this.fitPoints.map((point) => new XYZ(point.x, point.y, 0)));
-		spline.weights = this.controlPoints.length > 0
-			? this.controlPoints.map((point) => point.z === 0 ? 1 : point.z)
-			: new Array(spline.controlPoints.length).fill(1);
+		if (this.isRational && this.controlPoints.length > 0) {
+			spline.flags |= SplineFlags.Rational;
+			spline.weights = this.weights;
+		}
 		spline.fitPoints = this.fitPoints.map((point) => new XYZ(point.x, point.y, 0));
 		spline.startTangent = new XYZ(this.startTangent.x, this.startTangent.y, 0);
 		spline.endTangent = new XYZ(this.endTangent.x, this.endTangent.y, 0);
@@ -465,6 +467,7 @@ export class HatchBoundaryPath {
 				const spline = new HatchBoundaryPathSpline();
 				spline.degree = entity.degree;
 				spline.isPeriodic = entity.isPeriodic;
+				spline.isRational = (entity.flags & SplineFlags.Rational) !== 0 || entity.weights.some(weight => weight !== 1);
 				spline.knots = [...entity.knots];
 				spline.controlPoints = entity.controlPoints.map((point, index) => new XYZ(point.x, point.y, entity.weights[index] ?? 1));
 				spline.fitPoints = entity.fitPoints.map((point) => new XY(point.x, point.y));
