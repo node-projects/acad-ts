@@ -149,6 +149,8 @@ export abstract class Table<T extends TableEntry> extends CadObject implements I
 			throw new Error(`The name ${e.oldName} belongs to a default entry.`);
 		}
 
+		if (e.oldName.toUpperCase() === e.newName.toUpperCase()) return;
+
 		const entry = this.entries.get(e.oldName.toUpperCase());
 		if (entry) {
 			this.entries.set(e.newName.toUpperCase(), entry);

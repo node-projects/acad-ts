@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  ACadVersion, BlockRecord, Insert, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
+  ACadVersion, BlockRecord, Insert, Layer, CadDocument, CadDictionaryWithDefault, Color, DwgReader, DwgWriter, DxfReader, DxfWriter,
   Ellipse, GradientColor, Hatch, HatchGradientPattern, HatchStyleType, PdfUnderlay, RenderMode,
   TextEntity, TextHorizontalAlignment, Transform, XY, XYZ,
 } from '../../src/index.js';
@@ -141,4 +141,13 @@ it('writes each MINSERT spacing once in the uncompressed AC1015 stream', () => {
     new DataView(bytes.buffer).setFloat64(0, spacing, true);
     expect(stream.split(bits(bytes))).toHaveLength(2);
   }
+});
+
+it('keeps the same layer when only its name casing changes', () => {
+  const doc = new CadDocument();
+  const layer = new Layer('Cable');
+  doc.layers!.add(layer);
+  layer.name = 'CABLE';
+  expect(layer.name).toBe('CABLE');
+  expect(doc.layers!.tryGetValue('cable')).toBe(layer);
 });
