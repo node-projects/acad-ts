@@ -23,7 +23,8 @@ export class DimensionArc extends Dimension {
 		const radius = Math.sqrt(first.dot(first));
 		if (Dimension.isZeroVector(first) || Dimension.isZeroVector(second) || first.equals(second)) return 0;
 		const angle = Dimension.areParallel(first, second) ? Math.PI : Dimension.angleBetweenVectors(first, second);
-		return radius * angle;
+		const reflex = !this.isPartial && first.cross(second).dot(this.normal) < 0;
+		return radius * (reflex ? 2 * Math.PI - angle : angle);
 	}
 
 	override get objectName(): string { return DxfFileToken.entityArcDimension; }
