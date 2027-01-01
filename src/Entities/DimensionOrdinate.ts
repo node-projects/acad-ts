@@ -5,7 +5,6 @@ import { BoundingBox } from '../Math/BoundingBox.js';
 import { ObjectType } from '../Types/ObjectType.js';
 import { DimensionType } from './DimensionType.js';
 import { XYZ } from '../Math/XYZ.js';
-import { XY } from '../Math/XY.js';
 
 export class DimensionOrdinate extends Dimension {
 	featureLocation: XYZ = new XYZ(0, 0, 0);
@@ -24,18 +23,13 @@ export class DimensionOrdinate extends Dimension {
 	leaderEndpoint: XYZ = new XYZ(0, 0, 0);
 
 	get measurement(): number {
-		const dirBase = this.isOrdinateTypeX ? new XY(0, 1) : new XY(1, 0);
-		const sin = Math.sin(this.horizontalDirection);
-		const cos = Math.cos(this.horizontalDirection);
-		const dir = new XY(dirBase.x * cos - dirBase.y * sin, dirBase.x * sin + dirBase.y * cos,);
-
-		const diff = new XY(this.definitionPoint.x - this.featureLocation.x, this.definitionPoint.y - this.featureLocation.y,);
-
-		const t = dir.x * diff.x + dir.y * diff.y;
-		const pr = new XY(this.featureLocation.x + t * dir.x, this.featureLocation.y + t * dir.y,);
-		const v = new XY(this.definitionPoint.x - pr.x, this.definitionPoint.y - pr.y,);
-		const distSqrt = v.x * v.x + v.y * v.y;
-		return Math.sqrt(distSqrt);
+		// Construct the DXF object coordinate axes before applying the UCS rotation.
+		const z = this.normal.normalize();
+		const x = (Math.abs(z.x) < 1 / 64 && Math.abs(z.y) < 1 / 64 ? XYZ.axisY : XYZ.axisZ).cross(z).normalize();
+		const y = z.cross(x);
+		const displacement = Dimension.subtractPoints(this.featureLocation, this.definitionPoint);
+		const angle = (this.isOrdinateTypeX ? 0 : Math.PI / 2) - this.horizontalDirection;
+		return Math.abs(displacement.dot(x) * Math.cos(angle) + displacement.dot(y) * Math.sin(angle));
 	}
 
 	override get objectName(): string {
