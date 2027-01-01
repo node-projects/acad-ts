@@ -59,7 +59,8 @@ export abstract class Dimension extends Entity {
 	insertionPoint: XYZ = new XYZ(0, 0, 0);
 
 	get isAngular(): boolean {
-		return (this._flags & DimensionType.Angular3Point) !== 0 || (this._flags & DimensionType.Angular) !== 0;
+		const kind = this._flags & ~(DimensionType.BlockReference | DimensionType.OrdinateTypeX | DimensionType.TextUserDefinedLocation);
+		return kind === DimensionType.Angular || kind === DimensionType.Angular3Point;
 	}
 
 	get isTextUserDefinedLocation(): boolean {
