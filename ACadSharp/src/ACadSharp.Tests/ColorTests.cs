@@ -14,6 +14,18 @@ public class ColorTests
 		this._output = output;
 	}
 
+	// AutoCAD 2020 default model-space palette (ezdxf DXF_DEFAULT_COLORS).
+	[Theory]
+	[InlineData(29, 38, 23, 19)]
+	[InlineData(91, 127, 255, 127)]
+	[InlineData(145, 63, 111, 127)]
+	[InlineData(192, 82, 0, 165)]
+	[InlineData(203, 145, 82, 165)]
+	public void IndexedRgbMatchesModelSpacePalette(byte index, byte r, byte g, byte b)
+	{
+		Assert.Equal(new byte[] { r, g, b }, Color.GetIndexRGB(index).ToArray());
+	}
+
 	[Fact]
 	public void IndexedColorProperties()
 	{
