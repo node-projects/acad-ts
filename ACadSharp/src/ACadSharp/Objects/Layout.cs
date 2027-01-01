@@ -181,13 +181,13 @@ public class Layout : PlotSettings, IDxfClassDefined
 	public OrthographicType UcsOrthographicType { get; set; } = OrthographicType.None;
 
 	/// <summary>
-	/// Gets the collection of viewports associated with this instance.
+	/// Gets the layout's viewports, or an empty sequence if its block is unresolved.
 	/// </summary>
 	public IEnumerable<Viewport> Viewports
 	{
 		get
 		{
-			return this.AssociatedBlock?.Viewports;
+			return this.AssociatedBlock?.Viewports ?? Enumerable.Empty<Viewport>();
 		}
 	}
 

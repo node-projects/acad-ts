@@ -9,6 +9,18 @@ namespace ACadSharp.Tests.IO.DWG;
 
 public class ObjectLayoutRegressionTests
 {
+	[Fact]
+	public void LayoutWithoutBlockWritesNoViewportHandles()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		var layout = new Layout { Name = "Detached" };
+		doc.Layouts.Add(layout);
+		var restored = DwgRoundtrip.Roundtrip(doc).GetCadObject<Layout>(layout.Handle);
+		Assert.Equal(layout.Name, restored.Name);
+		Assert.Null(restored.AssociatedBlock);
+		Assert.Empty(restored.Viewports);
+	}
+
 	[Theory]
 	[InlineData(ACadVersion.AC1014)]
 	[InlineData(ACadVersion.AC1018)]
