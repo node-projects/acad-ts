@@ -707,9 +707,9 @@ namespace ACadSharp.IO.DWG
 				//BS : DIMJUST
 				this._writer.WriteBitShort((short)this._header.DimensionTextHorizontalAlignment);
 				//B : DIMSD1
-				this._writer.WriteBit(this._header.DimensionSuppressFirstExtensionLine);
+				this._writer.WriteBit(this._header.DimensionSuppressFirstDimensionLine);
 				//B : DIMSD2
-				this._writer.WriteBit(this._header.DimensionSuppressSecondExtensionLine);
+				this._writer.WriteBit(this._header.DimensionSuppressSecondDimensionLine);
 				//BS : DIMTOLJ
 				this._writer.WriteBitShort((short)this._header.DimensionToleranceAlignment);
 				//BS : DIMTZIN

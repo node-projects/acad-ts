@@ -30,4 +30,19 @@ public class CadFidelityTests
 		Assert.Equal(doc.Header.TotalEditingTime, header.TotalEditingTime);
 		Assert.Equal(doc.Header.UserElapsedTimeSpan, header.UserElapsedTimeSpan);
 	}
+
+	[Fact]
+	public void DimensionSuppression()
+	{
+		var doc = new CadDocument(ACadVersion.AC1024);
+		doc.Header.DimensionSuppressFirstExtensionLine = false;
+		doc.Header.DimensionSuppressSecondExtensionLine = true;
+		doc.Header.DimensionSuppressFirstDimensionLine = true;
+		doc.Header.DimensionSuppressSecondDimensionLine = false;
+		var header = DwgRoundtrip.Roundtrip(doc).Header;
+		Assert.True(header.DimensionSuppressFirstDimensionLine);
+		Assert.False(header.DimensionSuppressSecondDimensionLine);
+		Assert.False(header.DimensionSuppressFirstExtensionLine);
+		Assert.True(header.DimensionSuppressSecondExtensionLine);
+	}
 }
