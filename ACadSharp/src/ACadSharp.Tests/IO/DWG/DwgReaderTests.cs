@@ -1,0 +1,127 @@
+﻿using ACadSharp.IO;
+using ACadSharp.Tests.TestModels;
+using System;
+using System.IO;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace ACadSharp.Tests.IO.DWG;
+
+public class DwgReaderTests : CadReaderTestsBase<DwgReader>
+{
+	public DwgReaderTests(ITestOutputHelper output) : base(output)
+	{
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertBlockRecords(FileModel test)
+	{
+		base.AssertBlockRecords(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertDocumentContent(FileModel test)
+	{
+		base.AssertDocumentContent(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertDocumentDefaults(FileModel test)
+	{
+		base.AssertDocumentDefaults(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertDocumentHeader(FileModel test)
+	{
+		base.AssertDocumentHeader(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertDocumentTree(FileModel test)
+	{
+		base.AssertDocumentTree(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void AssertTableHierarchy(FileModel test)
+	{
+		base.AssertTableHierarchy(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void CheckPaperViewportsTest(FileModel test)
+	{
+		base.CheckPaperViewportsTest(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void OnProgressTest(FileModel test)
+	{
+		base.OnProgressTest(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void ReadHeaderTest(FileModel test)
+	{
+		base.ReadHeaderTest(test);
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public void ReadPreviewTest(FileModel test)
+	{
+		if (test.FileVersion < ACadVersion.AC1012)
+		{
+			return;
+		}
+
+		DwgPreview preview = null;
+		using (DwgReader reader = new DwgReader(test.Path, this.onNotification))
+		{
+			preview = reader.ReadPreview();
+		}
+
+		Assert.NotNull(preview);
+
+		if (!TestVariables.SavePreview)
+		{
+			return;
+		}
+
+		string format;
+		switch (preview.Code)
+		{
+			case DwgPreview.PreviewType.Bmp:
+				format = "bmp";
+				break;
+			case DwgPreview.PreviewType.Wmf:
+				format = "wmf";
+				break;
+			case DwgPreview.PreviewType.Png:
+				format = "png";
+				break;
+			case DwgPreview.PreviewType.Unknown:
+			default:
+				return;
+		}
+
+		preview.Save(Path.Combine(TestVariables.OutputSamplesFolder, $"{test.FileName}.{format}"));
+	}
+
+	[Theory]
+	[MemberData(nameof(DwgFilePaths))]
+	public override void ReadTest(FileModel test)
+	{
+		base.ReadTest(test);
+	}
+}
