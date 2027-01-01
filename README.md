@@ -265,9 +265,13 @@ See the [docs](./docs/) folder for detailed documentation on specific topics:
 
 ## Upstream synchronization
 
-Our [.NET fork](ACadSharp) preserves the history of [ACadSharp](https://github.com/DomCR/ACadSharp)
-and includes the acad-ts backports from [PR #1316](https://github.com/DomCR/ACadSharp/pull/1316).
-We [sync the C# fork first](memory/README.md), then port applicable fixes to TypeScript.
+We forked [ACadSharp](https://github.com/DomCR/ACadSharp) because our application
+needed a number of fixes we had submitted upstream that hadn't been merged.
+Maintaining [DotNetProjects.ACadSharp](ACadSharp) lets us ship those fixes with acad-ts.
+
+We preserve the upstream Git history and [sync the C# fork first](memory/README.md),
+then port applicable fixes to TypeScript. See the [upstream PRs and issues addressed
+in the fork](ACadSharp/README.md#upstream-fixes-in-this-fork).
 
 - Original port baseline [30109949](https://github.com/DomCR/ACadSharp/commit/3010994939c1bc21df0c9e2931e9baee4564815a)
 - Last compared upstream commit [695516a7](https://github.com/DomCR/ACadSharp/commit/695516a7f097b4688add1011e8e017d461a85ac2)
