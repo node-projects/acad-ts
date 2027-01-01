@@ -768,7 +768,7 @@ export class DwgObjectWriter extends DwgSectionIO {
 		this._writer.writeVariableText(style.filename);
 		this._writer.writeVariableText(style.bigFontFilename);
 
-		this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, this._document.textStyles);
+		this._writer.handleReferenceTyped(DwgReferenceType.HardPointer, null); // Local style has no xref block.
 
 		this._registerObject(style);
 	}
