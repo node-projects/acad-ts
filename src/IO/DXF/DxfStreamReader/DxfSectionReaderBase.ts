@@ -1859,6 +1859,16 @@ export abstract class DxfSectionReaderBase {
     const tmp = template as CadUnderlayTemplate;
 
     switch (this._reader.code as number) {
+      case 11: {
+        const x = this._reader.valueAsDouble;
+        this._reader.readNext();
+        if (this._reader.code === 21) {
+          (tmp.cadObject as PdfUnderlay).clipBoundaryVertices.push(new XY(x, this._reader.valueAsDouble));
+        } else {
+          this.lockPointer = true;
+        }
+        return true;
+      }
       case 340:
         tmp.definitionHandle = this._reader.valueAsHandle;
         return true;

@@ -87,3 +87,9 @@ it('recognizes PDFREFERENCE underlays', () => {
   expect(pdf).toBeInstanceOf(PdfUnderlay);
   expect(pdf.insertPoint).toEqual(new XYZ(4, 5, 0));
 });
+
+it('keeps DXF PDF underlay clip vertices and following properties', () => {
+  const pdf = readEntity('PDFUNDERLAY', 'AcDbUnderlayReference', '11\n1\n21\n2\n11\n6\n21\n7\n281\n65') as PdfUnderlay;
+  expect(pdf.clipBoundaryVertices).toEqual([new XY(1, 2), new XY(6, 7)]);
+  expect(pdf.contrast).toBe(65);
+});

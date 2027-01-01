@@ -1181,6 +1181,7 @@ export abstract class DxfSectionWriterBase {
     this._writer.writeIfNotDefault(280, underlay.flags, 0xB, subclass);
     this._writer.write(281, underlay.contrast, subclass);
     this._writer.write(282, underlay.fade, subclass);
+    for (const point of underlay.clipBoundaryVertices) this._writer.writeVector(11, point, subclass);
   }
 
   private _writePoint(point: Point, map: DxfMap): void {
