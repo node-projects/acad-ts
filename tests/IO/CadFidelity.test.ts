@@ -76,3 +76,8 @@ it('keeps the elevation point out of hatch seeds', () => {
   expect(hatch.elevation).toBe(7);
   expect(hatch.seedPoints).toEqual([new XY(3, 4)]);
 });
+
+it('prefers gradient true color over the indexed fallback', () => {
+  const hatch = readEntity('HATCH', 'AcDbHatch', '450\n1\n453\n1\n463\n0\n63\n1\n421\n1193046') as Hatch;
+  expect(hatch.gradientColor.colors[0].color).toEqual(new Color(0x12, 0x34, 0x56));
+});
