@@ -23,7 +23,11 @@ export class DimensionAngular3Pt extends Dimension {
 			return Math.PI;
 		}
 
-		return Dimension.angleBetweenVectors(firstVector, secondVector);
+		const angle = Dimension.angleBetweenVectors(firstVector, secondVector);
+		const arc = Dimension.subtractPoints(this.definitionPoint, this.angleVertex);
+		const plane = firstVector.cross(secondVector).normalize();
+		const reflex = firstVector.cross(arc).dot(plane) < 0 || arc.cross(secondVector).dot(plane) < 0;
+		return reflex ? 2 * Math.PI - angle : angle;
 	}
 
 	override get objectName(): string {
