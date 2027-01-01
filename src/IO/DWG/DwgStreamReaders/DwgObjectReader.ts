@@ -2140,8 +2140,9 @@ export class DwgObjectReader extends DwgSectionIO {
         mtext.columnData.gutter = this._objectReader.readBitDouble();
         mtext.columnData.autoHeight = this._objectReader.readBit();
         mtext.columnData.flowReversed = this._objectReader.readBit();
-        if (!mtext.columnData.autoHeight && mtext.columnData.columnType === ColumnType.DynamicColumns && count > 0) {
-          for (let i = 0; i < count; ++i) mtext.columnData.heights.push(this._objectReader.readBitDouble());
+        if (mtext.columnData.columnType === ColumnType.DynamicColumns && count > 0) {
+          if (mtext.columnData.autoHeight) mtext.columnData.autoHeightColumnCount = count;
+          else for (let i = 0; i < count; ++i) mtext.columnData.heights.push(this._objectReader.readBitDouble());
         }
       }
     }

@@ -21,7 +21,12 @@ import { TextProcessor } from '../Text/TextProcessor.js';
 
 export class TextColumnData {
 	columnType: ColumnType = ColumnType.NoColumns;
-	get columnCount(): number { return this.heights.length; }
+	/** DWG stores a count without heights for dynamic auto-height columns. */
+	autoHeightColumnCount = 0;
+	get columnCount(): number {
+		return this.heights.length === 0 && this.autoHeight && this.columnType === ColumnType.DynamicColumns
+			? this.autoHeightColumnCount : this.heights.length;
+	}
 	flowReversed: boolean = false;
 	autoHeight: boolean = false;
 	width: number = 0;
@@ -33,6 +38,7 @@ export class TextColumnData {
 		c.columnType = this.columnType;
 		c.flowReversed = this.flowReversed;
 		c.autoHeight = this.autoHeight;
+		c.autoHeightColumnCount = this.autoHeightColumnCount;
 		c.width = this.width;
 		c.gutter = this.gutter;
 		c.heights = [...this.heights];
