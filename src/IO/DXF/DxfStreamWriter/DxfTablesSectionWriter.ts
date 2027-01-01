@@ -353,6 +353,10 @@ export class DxfTablesSectionWriter extends DxfSectionWriterBase {
 
     this._writer.write(40, vport.viewHeight);
     this._writer.write(41, vport.aspectRatio);
+    this._writer.write(50, vport.snapRotation, map);
+    this._writer.write(51, vport.twistAngle, map);
+    this._writer.write(72, vport.circleZoomPercent);
+    if (this.version >= ACadVersion.AC1015) this._writer.write(281, vport.renderMode);
 
     this._writer.write(75, vport.snapOn ? 1 : 0);
     this._writer.write(76, vport.showGrid ? 1 : 0);

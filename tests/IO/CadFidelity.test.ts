@@ -93,3 +93,19 @@ it('keeps DXF PDF underlay clip vertices and following properties', () => {
   expect(pdf.clipBoundaryVertices).toEqual([new XY(1, 2), new XY(6, 7)]);
   expect(pdf.contrast).toBe(65);
 });
+
+it('preserves active VPORT display settings in DXF', () => {
+  const doc = new CadDocument(ACadVersion.AC1024);
+  const [view] = [...doc.vPorts!];
+  view.snapRotation = 0.25;
+  view.twistAngle = 0.75;
+  view.circleZoomPercent = 250;
+  view.renderMode = RenderMode.Wireframe;
+  const bytes = new Uint8Array(1024 * 1024);
+  DxfWriter.writeToStream(bytes, doc);
+  const [restored] = [...DxfReader.readFromStream(bytes).vPorts!];
+  expect(restored.snapRotation).toBeCloseTo(0.25, 9);
+  expect(restored.twistAngle).toBeCloseTo(0.75, 9);
+  expect(restored.circleZoomPercent).toBe(250);
+  expect(restored.renderMode).toBe(RenderMode.Wireframe);
+});
